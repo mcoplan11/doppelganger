@@ -2,6 +2,7 @@
 
 If RESEND_API_KEY is empty (local dev), just prints the link to stdout.
 """
+import html
 import sys
 import time
 
@@ -40,6 +41,59 @@ def send_magic_link(to_email: str, magic_url: str) -> None:
         <p style="color:#888;font-size:12px">If you didn't request this, ignore this email.</p>
         """,
     )
+
+
+def send_user_run_complete(
+    *,
+    run_id: int,
+    to_email: str | None,
+    survey_name: str | None,
+    is_smoke: bool,
+    status: str,
+    n_completed: int,
+    n_participants: int,
+    credits_used: int,
+) -> None:
+    """Tell the user their run finished, with a link to the results.
+
+    USER-FACING: never include model identities, provider errors, or anything
+    from the admin notification. The run page already shows the (anonymized,
+    user-safe) details, so this email only links there. Failures are swallowed
+    so a notification problem never affects the run outcome.
+    """
+    if not to_email or to_email == "unknown":
+        return
+    try:
+        run_url = f"{settings.frontend_url.rstrip('/')}/run/{run_id}"
+        run_type = "trial run" if is_smoke else "simulation"
+        name = html.escape(survey_name) if survey_name else f"Run #{run_id}"
+
+        if status == "done":
+            subject = f"Your {run_type} is ready: {survey_name or f'Run #{run_id}'}"
+            if is_smoke:
+                detail = "No credits were charged for this trial run."
+            else:
+                detail = f"{credits_used} credit{'s' if credits_used != 1 else ''} used."
+            body = f"""
+            <p>Your {run_type} of <b>{name}</b> has finished.</p>
+            <p>{n_completed} of {n_participants} AI respondents completed the survey.
+            {detail}</p>
+            <p><a href="{run_url}" style="font-size:18px">View your results →</a></p>
+            """
+        else:
+            subject = f"Your {run_type} didn't complete: {survey_name or f'Run #{run_id}'}"
+            body = f"""
+            <p>Unfortunately your {run_type} of <b>{name}</b> didn't complete.
+            No credits were charged.</p>
+            <p><a href="{run_url}" style="font-size:18px">See what happened →</a></p>
+            <p>You can start it again from the run page. If it keeps failing, just
+            reply to this email and we'll take a look.</p>
+            """
+
+        _send(to_email, subject, body)
+        print(f"[run {run_id}] user notification sent ({status})", flush=True)
+    except Exception as e:
+        print(f"[run {run_id}] user notification FAILED: {e}", file=sys.stderr, flush=True)
 
 
 def _models_table_html(models: list[dict]) -> str:

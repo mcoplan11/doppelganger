@@ -29,7 +29,7 @@ from auth import create_session_cookie, get_current_user, make_magic_token, veri
 from app_config import settings
 from crypto import decrypt, encrypt
 from database import CreditBalance, Purchase, Run, SessionLocal, User, create_tables, get_db
-from email_client import send_magic_link, send_run_notification
+from email_client import send_magic_link, send_run_notification, send_user_run_complete
 from payments import (
     CREDIT_PACKS,
     capture_paypal_order,
@@ -721,6 +721,16 @@ def _reap_stuck_runs(db: Session, runs: list[Run]) -> None:
                     duration_seconds=duration,
                     branch_counts={},
                     error=run.error,
+                )
+                send_user_run_complete(
+                    run_id=run.id,
+                    to_email=run.user.email if run.user else None,
+                    survey_name=None,
+                    is_smoke=bool(run.is_smoke_test),
+                    status="failed",
+                    n_completed=0,
+                    n_participants=run.n_participants,
+                    credits_used=0,
                 )
             except Exception as e:
                 print(f"[reaper] notification failed for run {run.id}: {e}", flush=True)

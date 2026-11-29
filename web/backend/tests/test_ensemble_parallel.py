@@ -75,6 +75,7 @@ def patched(monkeypatch, tmp_path):
                         lambda d: {"available": True, "questions": [{"qid": "Q1"}]})
     monkeypatch.setattr(interpreter, "generate_interpretation", lambda *a, **k: None)
     monkeypatch.setattr(email_client, "send_run_notification", lambda **k: None)
+    monkeypatch.setattr(email_client, "send_user_run_complete", lambda **k: None)
 
     cap["roster"] = roster
     cap["simulator"] = simulator

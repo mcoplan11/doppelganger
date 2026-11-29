@@ -415,6 +415,17 @@ def run_simulation(run_id: int) -> None:
             branch_counts={},
             error=friendly,
         )
+        from email_client import send_user_run_complete
+        send_user_run_complete(
+            run_id=run_id,
+            to_email=user_email,
+            survey_name=None,
+            is_smoke=is_smoke,
+            status="failed",
+            n_completed=0,
+            n_participants=n_participants,
+            credits_used=0,
+        )
     finally:
         stop_heartbeat.set()
 
@@ -799,4 +810,16 @@ def _run_inner(
         branch_counts=representative_branches or {},
         error=error_msg,
         models=model_notify,
+    )
+
+    from email_client import send_user_run_complete
+    send_user_run_complete(
+        run_id=run_id,
+        to_email=user_email,
+        survey_name=run_survey_name,
+        is_smoke=is_smoke,
+        status=final_status,
+        n_completed=total_completed,
+        n_participants=n_participants,
+        credits_used=credits_charged,
     )
