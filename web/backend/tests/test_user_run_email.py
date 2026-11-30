@@ -45,6 +45,7 @@ def test_failed_email(monkeypatch):
     _call(status="failed", n_completed=0, credits_used=0, survey_name=None)
     _, subject, html = sent[0]
     assert "didn't complete" in subject and "Run #42" in subject
+    assert "your simulation (Run #42) didn't complete" in html
     assert "No credits were charged" in html
     assert "/run/42" in html
 
@@ -69,3 +70,20 @@ def test_send_failure_is_swallowed(monkeypatch):
         raise RuntimeError("resend down")
     monkeypatch.setattr(email_client, "_send", boom)
     _call()  # must not raise
+
+
+def test_failed_email_uses_survey_name_when_known(monkeypatch):
+    sent = _capture(monkeypatch)
+    _call(status="failed", n_completed=0, credits_used=0)
+    _, subject, html = sent[0]
+    assert subject == "Your simulation didn't complete: Price framing"
+    assert "your simulation of <b>Price framing</b> didn't complete" in html
+
+
+def test_survey_name_from_qsf():
+    import json
+    qsf = json.dumps({"SurveyEntry": {"SurveyName": "  Brand study  "}, "SurveyElements": []})
+    assert email_client.survey_name_from_qsf(qsf) == "Brand study"
+    assert email_client.survey_name_from_qsf(None) is None
+    assert email_client.survey_name_from_qsf("not json") is None
+    assert email_client.survey_name_from_qsf(json.dumps({"SurveyEntry": {}})) is None

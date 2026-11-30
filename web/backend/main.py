@@ -29,7 +29,7 @@ from auth import create_session_cookie, get_current_user, make_magic_token, veri
 from app_config import settings
 from crypto import decrypt, encrypt
 from database import CreditBalance, Purchase, Run, SessionLocal, User, create_tables, get_db
-from email_client import send_magic_link, send_run_notification, send_user_run_complete
+from email_client import send_magic_link, send_run_notification, send_user_run_complete, survey_name_from_qsf
 from payments import (
     CREDIT_PACKS,
     capture_paypal_order,
@@ -725,7 +725,7 @@ def _reap_stuck_runs(db: Session, runs: list[Run]) -> None:
                 send_user_run_complete(
                     run_id=run.id,
                     to_email=run.user.email if run.user else None,
-                    survey_name=None,
+                    survey_name=survey_name_from_qsf(run.qsf_json),
                     is_smoke=bool(run.is_smoke_test),
                     status="failed",
                     n_completed=0,

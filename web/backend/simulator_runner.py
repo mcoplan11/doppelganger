@@ -415,11 +415,11 @@ def run_simulation(run_id: int) -> None:
             branch_counts={},
             error=friendly,
         )
-        from email_client import send_user_run_complete
+        from email_client import send_user_run_complete, survey_name_from_qsf
         send_user_run_complete(
             run_id=run_id,
             to_email=user_email,
-            survey_name=None,
+            survey_name=survey_name_from_qsf(qsf_json),
             is_smoke=is_smoke,
             status="failed",
             n_completed=0,
