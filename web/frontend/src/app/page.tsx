@@ -40,7 +40,7 @@ const REPLICATION = {
 const FAQS: Array<{ q: string; a: string }> = [
   {
     q: "Can AI replace survey respondents?",
-    a: "Not for confirmatory research, but AI respondents are a strong pretest. In our benchmark against the published Twin-2K-500 dataset, an ensemble of AI respondents reproduced about 91% of 17 classic human decision-making effects. If an effect is real, there's roughly a 90% chance it shows up in AI respondents too — enough to catch broken studies before you pay for a real sample.",
+    a: "Not for confirmatory research, but AI respondents are a strong pretest. In our benchmark against the published Twin-2K-500 dataset, an ensemble of AI respondents reproduced about 91% of 17 classic human decision-making effects. If an effect is real, there's roughly a 90% chance it shows up in AI respondents too. That's enough to catch broken studies before you pay for a real sample.",
   },
   {
     q: "How accurate are AI survey respondents?",
@@ -48,11 +48,11 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: "How much does it cost to pretest a survey with AI?",
-    a: "Every new account starts with 100 free credits — enough for a full pretest before you pay anything. After that, credits start at $7.99 for 200 credits (about $0.04 each), and a full pretest typically costs less than a single MTurk or Prolific pilot. One credit equals one AI respondent for text surveys; surveys with image stimuli use 2 credits per respondent (they run on vision-capable models, which cost more).",
+    a: "Every new account starts with 100 free credits: enough for a full pretest before you pay anything. After that, credits start at $7.99 for 200 credits (about $0.04 each), and a full pretest typically costs less than a single MTurk or Prolific pilot. One credit equals one AI respondent for text surveys; surveys with image stimuli use 2 credits per respondent (they run on vision-capable models, which cost more).",
   },
   {
     q: "What kinds of surveys can I test?",
-    a: "Any Qualtrics survey built from text and images: multiple choice, Likert and matrix questions, open-ended text, demographics and screeners, and branching, skip logic, or randomized conditions. Image stimuli are supported too — AI respondents actually see embedded images, so you can pretest ad ratings, product photos, and other visual stimuli. Video and audio aren't supported yet.",
+    a: "Any Qualtrics survey built from text and images: multiple choice, Likert and matrix questions, open-ended text, demographics and screeners, and branching, skip logic, or randomized conditions. Image stimuli are supported too: AI respondents actually see embedded images, so you can pretest ad ratings, product photos, and other visual stimuli. Video and audio aren't supported yet.",
   },
   {
     q: "Do I still need real participants?",
@@ -141,7 +141,7 @@ export default function Home() {
           Pretest your study before<br />you pay for real participants
         </h1>
         <p className="text-lg sm:text-xl text-slate-600 leading-relaxed mb-8">
-          Doppelganger runs your Qualtrics survey through AI respondents in minutes —
+          Doppelganger runs your Qualtrics survey through AI respondents in minutes,
           so you catch problems and gauge your effect before you spend on participants.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -192,7 +192,7 @@ export default function Home() {
               },
               {
                 title: "Works with your Qualtrics survey",
-                desc: "Point it at an existing survey — branches, conditions, and embedded data included. Your original is never touched.",
+                desc: "Point it at an existing survey: branches, conditions, and embedded data included. Your original is never touched.",
               },
             ].map((item) => (
               <div key={item.title}>
@@ -209,7 +209,7 @@ export default function Home() {
         <h2 className="font-serif text-3xl font-bold text-center mb-12 text-slate-900">How it works</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {[
-            { n: "1", title: "Paste your Qualtrics survey", desc: "Drop in your survey link. We create an AI-compatible copy automatically — your original stays exactly as it is." },
+            { n: "1", title: "Paste your Qualtrics survey", desc: "Drop in your survey link. We create an AI-compatible copy automatically. Your original stays exactly as it is." },
             { n: "2", title: "Run a free trial first", desc: "Send 3 AI respondents through to confirm everything flows correctly. Scale up to a full pretest once it looks right." },
             { n: "3", title: "Read the results", desc: "Responses land in your Qualtrics Data & Analysis tab, plus a CSV here. See whether the manipulation moved anything before you spend a cent on MTurk." },
           ].map((step) => (
@@ -224,7 +224,7 @@ export default function Home() {
         {/* Honest framing — builds trust with a skeptical academic audience */}
         <p className="max-w-2xl mx-auto text-center text-sm text-slate-500 leading-relaxed mt-12 border-t border-slate-200 pt-8">
           Doppelganger is a pretesting tool, not a substitute for human data. Use it to catch
-          problems and judge whether an idea is worth fielding — then run the real study with
+          problems and judge whether an idea is worth fielding, then run the real study with
           confidence.
         </p>
       </section>
@@ -243,7 +243,7 @@ export default function Home() {
             >
               Twin-2K-500
             </a>{" "}
-            (Toubia et al., 2025) — a published dataset of {REPLICATION.total} classic
+            (Toubia et al., 2025), a published dataset of {REPLICATION.total} classic
             behavioral-science experiments, including framing effects, the Linda conjunction
             problem, anchoring, and sunk-cost. We ran every study through an ensemble of AI
             respondents and counted how many of these well-established human effects it reproduced.
@@ -281,7 +281,7 @@ export default function Home() {
           <p className="max-w-2xl mx-auto text-center text-sm text-slate-500 leading-relaxed mt-6 border-t border-slate-200 pt-8">
             Same {REPLICATION.total} studies, same scoring. Our ensemble reproduced more of the real
             human effects than the AI &ldquo;digital twins&rdquo; built in the source study itself.
-            It won&apos;t catch every effect — but it&apos;s a strong signal your manipulation is
+            It won&apos;t catch every effect, but it&apos;s a strong signal your manipulation is
             real before you spend on participants.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-6">
@@ -307,7 +307,7 @@ export default function Home() {
           <h2 className="font-serif text-3xl font-bold text-center mb-3 text-slate-900">What you can pretest today</h2>
           <p className="text-center text-slate-600 mb-12 max-w-2xl mx-auto leading-relaxed">
             If your survey is built from text and images, you can run it through Doppelganger right
-            now. Our AI respondents read written questions and actually see embedded images — they
+            now. Our AI respondents read written questions and actually see embedded images. They
             can&apos;t yet watch video or listen to audio.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -350,7 +350,7 @@ export default function Home() {
                 {[
                   "Video stimuli",
                   "Audio clips",
-                  "Interactive tasks — heatmaps, drag-and-drop",
+                  "Interactive tasks: heatmaps, drag-and-drop",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3 text-sm text-slate-500">
                     <span className="text-slate-300 font-bold mt-0.5">○</span>
@@ -359,7 +359,7 @@ export default function Home() {
                 ))}
               </ul>
               <p className="text-sm text-slate-500 mt-5 pt-4 border-t border-slate-200 leading-relaxed">
-                Your AI respondents already see images — full multimodal pretesting is next, with
+                Your AI respondents already see images. Full multimodal pretesting is next, with
                 video and audio on the way.
               </p>
             </div>
@@ -456,7 +456,7 @@ export default function Home() {
           {authed ? (
             <div className="text-center">
               <h2 className="font-serif text-2xl font-bold mb-2 text-slate-900">You&apos;re signed in</h2>
-              <p className="text-slate-600 text-sm mb-6">No need to log in again — head to your dashboard.</p>
+              <p className="text-slate-600 text-sm mb-6">No need to log in again. Head to your dashboard.</p>
               <a
                 href="/dashboard"
                 className="inline-block bg-blue-700 hover:bg-blue-800 text-white font-semibold px-8 py-3 rounded-lg transition"
@@ -469,13 +469,13 @@ export default function Home() {
           {promptLogin && !sent && (
             <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
               Please log in to buy credits. Enter your email below and we&apos;ll send you a
-              secure sign-in link — click the link in that email to finish signing in, then
+              secure sign-in link. Click the link in that email to finish signing in, then
               you can complete your purchase.
             </div>
           )}
           <h2 className="font-serif text-2xl font-bold mb-2 text-slate-900">Start pretesting</h2>
           <p className="text-slate-600 text-sm mb-6">
-            New accounts start with 100 free credits. No password — we&apos;ll email you a secure
+            New accounts start with 100 free credits. No password: we&apos;ll email you a secure
             sign-in link.
           </p>
           {sent ? (

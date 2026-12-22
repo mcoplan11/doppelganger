@@ -20,8 +20,8 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   metadataBase: new URL("https://doppelgangerlabs.com"),
   title: {
-    default: "Doppelganger — Pretest your survey with AI respondents",
-    template: "%s — Doppelganger",
+    default: "Doppelganger · Pretest your survey with AI respondents",
+    template: "%s · Doppelganger",
   },
   description: DESCRIPTION,
   applicationName: "Doppelganger",

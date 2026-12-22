@@ -107,8 +107,8 @@ export default function Research() {
             experiments through persona-conditioned simulated respondents and score, for each
             experiment, whether the respondents produce a statistically significant effect in the
             direction the original authors reported. Aggregating across an ensemble of instruction-tuned
-            models &mdash; counting an effect as reproduced when at least one model in the ensemble
-            shows it &mdash; reproduces 15.5 of the 17 effects (91%; the half-point is the endowment
+            models (counting an effect as reproduced when at least one model in the ensemble
+            shows it) reproduces 15.5 of the 17 effects (91%; the half-point is the endowment
             effect, which reproduces only partially). For reference, Toubia et al. report that digital
             twins conditioned on each respondent&apos;s own prior answers reproduce the expected effect
             in 8 of the 16 experiments they tested (50%). The two figures are not a like-for-like
@@ -123,7 +123,7 @@ export default function Research() {
           hundreds to thousands of dollars in participant fees, and much of that spend is committed
           before the researcher knows whether the manipulation works, the wording is clear, or the
           effect is even present. If simulated respondents reproduced known human effects reliably
-          enough, they could serve as a cheap first pass &mdash; a way to catch broken designs and
+          enough, they could serve as a cheap first pass: a way to catch broken designs and
           gauge whether an idea is worth fielding.
         </P>
         <P>
@@ -151,15 +151,15 @@ export default function Research() {
           Each study is administered to a panel of demographically varied simulated respondents
           (N = 150), implemented as persona-conditioned prompts. We run the battery through an
           ensemble of several large instruction-tuned models and count an effect as reproduced when
-          at least one model in the ensemble produces the expected effect &mdash; the aggregation a
+          at least one model in the ensemble produces the expected effect, the aggregation a
           practitioner gets by pretesting across models rather than betting on one. Responses are
           constrained to a structured JSON schema so they can be scored automatically. We use a
           decoding temperature of 0.5, a within-subject administration where the original design
           permits it, and a fixed random seed for persona assignment so runs are reproducible.
         </P>
         <P>
-          For each experiment we apply the significance test appropriate to its outcome &mdash; a
-          t-test for continuous measures, a chi-square or exact test for categorical choices &mdash;
+          For each experiment we apply the significance test appropriate to its outcome (a
+          t-test for continuous measures, a chi-square or exact test for categorical choices)
           and classify an effect as <em>reproduced</em> when the simulated respondents show a
           statistically significant difference (p &lt; .05) in the direction the original authors
           predicted.
@@ -167,7 +167,7 @@ export default function Research() {
 
         <H2>4. Results</H2>
         <P>
-          The ensemble reproduced <strong>15.5 of the 17 effects (91%)</strong> &mdash; 15 in full,
+          The ensemble reproduced <strong>15.5 of the 17 effects (91%)</strong>: 15 in full,
           the endowment effect only partially, and dominance neglect not at all. The breakdown:
         </P>
         <div className="overflow-hidden rounded-lg border border-slate-200 mb-6">
@@ -195,22 +195,22 @@ export default function Research() {
         </div>
         <P>
           <strong>Comparison to the original digital twins.</strong> Toubia et al. (2025) report that
-          their digital twins &mdash; models conditioned on each real person&apos;s own prior survey
-          answers &mdash; reproduced the expected human effect in 8 of the 16 experiments they tested
+          their digital twins (models conditioned on each real person&apos;s own prior survey
+          answers) reproduced the expected human effect in 8 of the 16 experiments they tested
           (50%): 6 of 11 between-subject and 2 of 5 within-subject. Our 91% and their 50% are not a
           like-for-like contest: we scored 17 experiments to their 16, we aggregate across an ensemble
           rather than a single conditioned model, and our &ldquo;significant-and-correct-direction&rdquo;
           rule differs from their reporting. Read with those caveats in mind, both nonetheless indicate
-          that the large majority of classic human effects re-emerge in LLM respondents &mdash; and
+          that the large majority of classic human effects re-emerge in LLM respondents, and
           that off-the-shelf models can do so without being individually conditioned on a target
           person&apos;s prior answers.
         </P>
         <P>
           The successes and failures do not simply nest. The ensemble captured several effects the
           original twins missed (anchoring on the Mississippi task, sunk cost, outcome bias, the
-          Allais paradox, and &mdash; after we redesigned the item so that the two conditions hold
-          outcomes constant and vary only whether harm comes from action or inaction &mdash; omission
-          bias). It reproduced the endowment effect only partially (the ownership premium appears, but
+          Allais paradox, and omission bias, the last after we redesigned the item so that the two
+          conditions hold outcomes constant and vary only whether harm comes from action or
+          inaction). It reproduced the endowment effect only partially (the ownership premium appears, but
           the full ordering across certain and risky offers does not) and missed dominator neglect
           entirely, where respondents reliably detect a masked dominance that a substantial share of
           humans overlook.
@@ -223,11 +223,11 @@ export default function Research() {
           effect) reproduced only partially; LLM respondents remain somewhat too rational on tasks
           involving transparent dominance and ownership. The 91% figure is an <em>ensemble</em> ceiling:
           it counts an effect as reproduced when any model in the ensemble shows it, an optimistic
-          aggregation, and any single model reproduces fewer &mdash; our best individual model reaches
+          aggregation, and any single model reproduces fewer: our best individual model reaches
           13.5 of 17. The comparison to Toubia et al. uses different study sets and scoring rules, so
           the head-to-head numbers are approximate. The pipeline is text-only. Most importantly, a null
           result in simulation is not evidence of a null in humans, and a hit is not proof of a real
-          effect &mdash; simulated respondents are a screening tool, not an oracle.
+          effect. Simulated respondents are a screening tool, not an oracle.
         </P>
 
         <H2>6. Conclusion</H2>

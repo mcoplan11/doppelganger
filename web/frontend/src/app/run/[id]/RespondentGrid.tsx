@@ -33,7 +33,7 @@ export default function RespondentGrid({ data }: { data: RespondentData }) {
     <>
       <p className="text-gray-500 text-xs mb-4 leading-relaxed">
         One row per simulated respondent per model ({data.rows.length} rows). Sort or filter any
-        column to explore — this is the same data as the CSV download.
+        column to explore; this is the same data as the CSV download.
       </p>
       <div style={{ height: Math.min(600, 140 + data.rows.length * 36) }}>
         <AgGridReact

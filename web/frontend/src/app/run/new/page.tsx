@@ -87,7 +87,7 @@ export default function NewRun() {
 
         <div className="bg-blue-950/50 border border-blue-800 rounded-xl px-4 py-3 mb-8 text-sm text-blue-200 leading-relaxed">
           <span className="font-semibold text-white">Tip: always start with a trial run.</span>{" "}
-          Every survey is different — a free 3-participant trial run confirms your survey converts
+          Every survey is different. A free 3-participant trial run confirms your survey converts
           correctly and that the AI responses look sensible before you commit to a full study.
           It only takes a couple of minutes and costs nothing.
         </div>
@@ -116,8 +116,8 @@ export default function NewRun() {
         {mode === "qsf" && (
           <p className="text-gray-500 text-xs leading-relaxed -mt-3 mb-6">
             No API token needed. Export your survey from Qualtrics (Survey → Tools → Import/Export
-            → Export Survey) and upload the .qsf here. Your survey logic — randomizer, branching,
-            display logic — runs on our servers; results appear in your dashboard and as a CSV
+            → Export Survey) and upload the .qsf here. Your survey logic (randomizer, branching,
+            display logic) runs on our servers; results appear in your dashboard and as a CSV
             download. Your Qualtrics account is never touched.
           </p>
         )}
@@ -183,13 +183,13 @@ export default function NewRun() {
                 <p>2. Select <strong>Account Settings</strong> from the dropdown.</p>
                 <p>3. Click the <strong>Qualtrics IDs</strong> tab.</p>
                 <p>4. Under <strong>API</strong>, you&apos;ll see your token. Click <strong>Generate Token</strong> if you don&apos;t have one yet.</p>
-                <p>5. Copy the full token and paste it here — it&apos;s a long string of letters and numbers.</p>
+                <p>5. Copy the full token and paste it here. It&apos;s a long string of letters and numbers.</p>
                 <p className="text-yellow-400 mt-2">Note: if you don&apos;t see the API Token section or the Generate Token button, your account may not have API access enabled. Contact your Qualtrics administrator to request it.</p>
               </div>
             )}
           </Field>
 
-          <Field label="Datacenter ID" hint="The subdomain of your Qualtrics login URL — e.g. if you log in at https://yul1.qualtrics.com, your datacenter ID is yul1.">
+          <Field label="Datacenter ID" hint="The subdomain of your Qualtrics login URL. For example, if you log in at https://yul1.qualtrics.com, your datacenter ID is yul1.">
             <input
               type="text"
               value={form.qualtrics_datacenter}
@@ -226,11 +226,11 @@ export default function NewRun() {
             <div className="bg-gray-900 border border-gray-700 rounded-xl p-4 text-sm">
               <p className="text-gray-300 font-medium mb-1">How .qsf runs work</p>
               <p className="text-gray-500 text-xs leading-relaxed">
-                Your survey runs through our local survey engine — nothing is created in any
+                Your survey runs through our local survey engine. Nothing is created in any
                 Qualtrics account, and responses are available in your dashboard and as a CSV
                 download. Sliders are converted to numeric entry (same scale); CAPTCHAs and
                 timers are skipped. Surveys using Loop &amp; Merge or quotas aren&apos;t supported
-                in .qsf mode yet — you&apos;ll get a specific message before any credits are used,
+                in .qsf mode yet. You&apos;ll get a specific message before any credits are used,
                 and you can run those via the Qualtrics connection instead.
               </p>
             </div>
@@ -239,7 +239,7 @@ export default function NewRun() {
           <div className="bg-gray-900 border border-gray-700 rounded-xl p-4 text-sm">
             <p className="text-gray-300 font-medium mb-1">An AI-compatible survey copy will be created</p>
             <p className="text-gray-500 text-xs leading-relaxed mb-3">
-              Some questions aren&apos;t compatible with AI respondents — sliders are converted to
+              Some questions aren&apos;t compatible with AI respondents: sliders are converted to
               numeric entry (same scale), while CAPTCHAs and redirect flows are removed. We create a separate copy of your survey (named
               &ldquo;[Your Survey Name] - AI Copy&rdquo;) so your original is never touched. The copy
               will appear in your Qualtrics account and can be deleted after the run.

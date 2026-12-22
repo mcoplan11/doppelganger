@@ -115,7 +115,7 @@ export default function RunDetail() {
         {run.is_sample && (
           <div className="mb-6 rounded-xl border border-purple-800/60 bg-purple-950/30 px-5 py-4 text-sm text-purple-200 leading-relaxed">
             <span className="font-semibold">This is a sample study</span> we pre-loaded into your
-            account — a 2-condition price-framing experiment answered by the full model ensemble —
+            account (a 2-condition price-framing experiment answered by the full model ensemble)
             so you can explore results before connecting Qualtrics. Your own runs will look just
             like this. You have free credits waiting:{" "}
             <Link href="/run/new" className="underline hover:text-white">start a real simulation →</Link>
@@ -152,7 +152,7 @@ export default function RunDetail() {
               ? run.ai_survey_copies
                   .filter((c) => c.ai_survey_id)
                   .map((c) => (
-                    <Stat key={c.slug} label={`AI copy — ${c.label}`} value={c.ai_survey_id as string} />
+                    <Stat key={c.slug} label={`AI copy · ${c.label}`} value={c.ai_survey_id as string} />
                   ))
               : run.ai_survey_id && <Stat label="AI survey copy" value={run.ai_survey_id} />}
             {run.completed_at && (

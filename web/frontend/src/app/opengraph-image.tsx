@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 // Site-level Open Graph image for the homepage — generated at build time so shared
 // links (X, Slack, iMessage, email) unfurl with a branded card. Uses only inline
 // styles and the default font to stay dependency-free.
-export const alt = "Doppelganger — Pretest your survey with AI respondents";
+export const alt = "Doppelganger · Pretest your survey with AI respondents";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

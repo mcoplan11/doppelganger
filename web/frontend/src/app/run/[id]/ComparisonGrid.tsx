@@ -30,14 +30,14 @@ export default function ComparisonGrid({ data, runId }: { data: RespondentData; 
       <p className="text-gray-500 text-xs mb-3 leading-relaxed">
         One row per simulated respondent, with each question answered by all {models.length} models
         side by side. <span className="text-amber-400/90">Highlighted cells</span> mark questions
-        where the models disagree for that respondent — scan them to judge how robust each answer
+        where the models disagree for that respondent. Scan them to judge how robust each answer
         is before trusting a pattern.
       </p>
       <div className="flex items-center gap-3 mb-3">
         <input
           value={quickFilter}
           onChange={(e) => setQuickFilter(e.target.value)}
-          placeholder="Quick filter — persona, condition, any answer…"
+          placeholder="Quick filter: persona, condition, any answer…"
           className="flex-1 bg-gray-950 border border-gray-800 rounded-lg px-3 py-1.5 text-xs text-gray-300 placeholder-gray-600 focus:outline-none focus:border-blue-600"
         />
         <button
@@ -125,7 +125,7 @@ function buildPivot(data: RespondentData): {
         children: models.map((m, i) => ({
           field: `${q}${SEP}${m}`,
           headerName: m.replace(/^Model\s+/, ""),
-          headerTooltip: `${q} — ${m}`,
+          headerTooltip: `${q} · ${m}`,
           columnGroupShow: (i === 0 ? undefined : "open") as "open" | undefined,
           width: scored ? 90 : 200,
           tooltipField: `${q}${SEP}${m}`,

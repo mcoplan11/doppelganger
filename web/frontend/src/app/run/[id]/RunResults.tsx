@@ -46,7 +46,7 @@ export default function RunResults({ runId }: { runId: number }) {
         <h2 className="font-semibold mb-1">Results preview</h2>
         <p className="text-gray-500 text-xs mb-6 leading-relaxed">
           Based on {results.n_completed} AI {results.n_completed === 1 ? "respondent" : "respondents"}
-          {results.has_conditions ? ", broken out by condition" : ""}. Directional only — a gut-check
+          {results.has_conditions ? ", broken out by condition" : ""}. Directional only: a gut-check
           on whether your design produces a signal, not a substitute for human data.
         </p>
         <ModelResultsBody results={results} />
@@ -68,20 +68,20 @@ function EnsembleView({ ensemble }: { ensemble: EnsembleResults }) {
   return (
     <>
     <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-6">
-      <h2 className="font-semibold mb-1">Results preview — model ensemble</h2>
+      <h2 className="font-semibold mb-1">Results preview · model ensemble</h2>
       <p className="text-gray-500 text-xs mb-4 leading-relaxed">
-        Your survey was run through {models.length} AI models — shown anonymously as Model A, B, and
-        C — each answering as a panel of {activeModel.results.n_completed ?? activeModel.n_completed}{" "}
+        Your survey was run through {models.length} AI models (shown anonymously as Model A, B, and
+        C), each answering as a panel of {activeModel.results.n_completed ?? activeModel.n_completed}{" "}
         simulated participants.
       </p>
 
       {/* Why do I see Model A, B, and C? */}
       <div className="mb-3 rounded-lg border border-blue-900/60 bg-blue-950/30 px-4 py-3 text-xs text-blue-200 leading-relaxed">
         <span className="font-semibold">Why do I see Model A, B, and C?</span> The simulated
-        participants are the <span className="font-semibold">same</span> across all three — the same
+        participants are the <span className="font-semibold">same</span> across all three: the same
         personas answering in character. What changes is the underlying AI model (the LLM) we send
-        them to: Model A, B, and C are three different LLMs. No single LLM is best at everything —
-        one may pick up an effect that another misses — so we test your survey across all three and
+        them to: Model A, B, and C are three different LLMs. No single LLM is best at everything
+        (one may pick up an effect that another misses), so we test your survey across all three and
         show each model&rsquo;s results separately. The real model names are kept anonymous.
       </div>
 
@@ -89,9 +89,9 @@ function EnsembleView({ ensemble }: { ensemble: EnsembleResults }) {
       <div className="mb-5 rounded-lg border border-blue-900/60 bg-blue-950/30 px-4 py-3 text-xs text-blue-200 leading-relaxed">
         <span className="font-semibold">How to read this:</span> if your manipulation produces a
         real effect, it should move answers in the expected direction in{" "}
-        <span className="font-semibold">at least one</span> model — that&rsquo;s a positive signal
+        <span className="font-semibold">at least one</span> model. That&rsquo;s a positive signal
         worth fielding. When several models agree, the signal is stronger. A flat result across
-        every model is a hint your design may not produce the effect (directional only — not a
+        every model is a hint your design may not produce the effect (directional only, not a
         substitute for human data).
       </div>
 
@@ -221,7 +221,7 @@ function QuestionTOC({ questions }: { questions: QuestionResult[] }) {
   return (
     <div className="mb-6 border border-gray-800 rounded-lg overflow-hidden">
       <div className="px-3 py-2 bg-gray-800/50 text-xs text-gray-500 uppercase tracking-wider">
-        All questions — click to jump
+        All questions · click to jump
       </div>
       <div className="flex flex-col divide-y divide-gray-800">
         {questions.map((q, i) => (
@@ -349,7 +349,7 @@ function MatrixView({ q, hasConditions }: { q: QuestionResult; hasConditions: bo
                   const m = meanFor(cond, r.row);
                   return (
                     <td key={cond} className="text-right py-2 px-2 font-mono text-green-400">
-                      {m != null ? m.toFixed(2) : "—"}
+                      {m != null ? m.toFixed(2) : "·"}
                     </td>
                   );
                 })}

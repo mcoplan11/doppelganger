@@ -110,7 +110,7 @@ export default async function BiasPage({
         <P>{bias.aiResult}</P>
         <P>
           <em>
-            Result from our replication benchmark on the Twin-2K-500 battery — 17 classic
+            Result from our replication benchmark on the Twin-2K-500 battery: 17 classic
             experiments, N ≈ 150 AI respondents per condition, run through an ensemble of large
             language models. Full methodology and all 17 results in the{" "}
             <Link href="/research" className="text-blue-700 hover:text-blue-800 underline underline-offset-2">
@@ -126,7 +126,7 @@ export default async function BiasPage({
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 my-8">
           <p className="text-slate-800 leading-relaxed text-[15px]">
             <strong>Pretest your own study:</strong> Doppelganger runs AI respondents through your
-            actual Qualtrics survey — your randomizer, your branching — so you can see whether your
+            actual Qualtrics survey (your randomizer, your branching) so you can see whether your
             manipulation moves anything before you pay for participants.{" "}
             <Link href="/" className="text-blue-700 hover:text-blue-800 underline underline-offset-2 font-medium">
               Try it free &rarr;

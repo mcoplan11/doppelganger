@@ -57,7 +57,7 @@ function DashboardInner() {
       // Send them to the login form to sign in again via email link rather
       // than showing a confusing raw error.
       if (/log ?in|session|401|not logged/i.test(msg)) {
-        alert("Your session has expired. Please log in again — enter your email to get a sign-in link.");
+        alert("Your session has expired. Please log in again: enter your email to get a sign-in link.");
         router.push("/#login");
         return;
       }
@@ -186,7 +186,7 @@ function DashboardInner() {
             return (
               <div className="mt-4 bg-gray-900 border border-gray-800 rounded-xl p-5 max-w-md">
                 <div className="text-sm text-gray-300 mb-4">
-                  <span className="font-semibold">{pack.label}</span> — {pack.credits} credits for{" "}
+                  <span className="font-semibold">{pack.label}</span> · {pack.credits} credits for{" "}
                   <span className="font-semibold">${(pack.price_cents / 100).toFixed(2)}</span>
                 </div>
                 <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: "USD" }}>
