@@ -304,7 +304,9 @@ def _parse_survey_definition(
     questions = [_parse_question(qid, q, origin) for qid, q in raw_questions.items()]
 
     qid_to_block = _build_qid_to_block(payload.get("Blocks") or {})
-    branches = _extract_randomizer_branches(payload.get("SurveyFlow") or {})
+    branches = _extract_randomizer_branches(
+        payload.get("SurveyFlow") or {}, payload.get("Blocks") or {}
+    )
 
     return SurveyDefinition(
         survey_id=survey_id,
@@ -328,13 +330,22 @@ def _build_qid_to_block(blocks: dict[str, Any]) -> dict[str, str]:
     return out
 
 
-def _extract_randomizer_branches(flow: dict[str, Any]) -> list[RandomizerBranch]:
+def _extract_randomizer_branches(
+    flow: dict[str, Any], blocks: dict[str, Any] | None = None
+) -> list[RandomizerBranch]:
     branches: list[RandomizerBranch] = []
-    _walk_flow_for_randomizers(flow, branches)
+    block_names = {
+        bid: (b.get("Description") or "")
+        for bid, b in (blocks or {}).items()
+        if isinstance(b, dict)
+    }
+    _walk_flow_for_randomizers(flow, branches, block_names)
     return branches
 
 
-def _walk_flow_for_randomizers(node: dict[str, Any], out: list[RandomizerBranch]) -> None:
+def _walk_flow_for_randomizers(
+    node: dict[str, Any], out: list[RandomizerBranch], block_names: dict[str, str]
+) -> None:
     if not node:
         return
     node_type = node.get("Type")
@@ -343,7 +354,11 @@ def _walk_flow_for_randomizers(node: dict[str, Any], out: list[RandomizerBranch]
             branch_id = group.get("FlowID") or group.get("ID") or ""
             embedded_data = _collect_embedded_data(group)
             block_ids = _collect_block_ids(group)
-            description = group.get("Description") or _describe_embedded(embedded_data) or branch_id or "<unnamed branch>"
+            named = " + ".join(n for n in (block_names.get(b, "") for b in block_ids) if n)
+            description = (
+                group.get("Description") or named
+                or _describe_embedded(embedded_data) or branch_id or "<unnamed branch>"
+            )
             out.append(RandomizerBranch(
                 branch_id=branch_id,
                 description=description,
@@ -352,14 +367,15 @@ def _walk_flow_for_randomizers(node: dict[str, Any], out: list[RandomizerBranch]
             ))
         return
     for child in node.get("Flow") or []:
-        _walk_flow_for_randomizers(child, out)
+        _walk_flow_for_randomizers(child, out, block_names)
 
 
 def _collect_block_ids(node: dict[str, Any]) -> list[str]:
     ids: list[str] = []
     if not node:
         return ids
-    if node.get("Type") == "Block" and node.get("ID"):
+    # QSF exports mark block flow nodes "Standard"; API definitions use "Block".
+    if node.get("Type") in ("Block", "Standard") and node.get("ID"):
         ids.append(node["ID"])
     for child in node.get("Flow") or []:
         ids.extend(_collect_block_ids(child))
@@ -386,8 +402,20 @@ def _describe_embedded(embedded: dict[str, str]) -> str:
 
 
 def _parse_question(qid: str, q: dict[str, Any], origin: str = "") -> Question:
-    choices_raw = q.get("Choices") or {}
-    choice_order = q.get("ChoiceOrder") or list(choices_raw.keys())
+    # Matrix payloads invert the usual field semantics: Choices hold the row
+    # statements and Answers hold the selectable scale points. Swap the
+    # sources so `choices` is always what the respondent selects and
+    # `sub_questions` is always the statements being rated.
+    if q.get("QuestionType") == "Matrix":
+        choices_raw = q.get("Answers") or {}
+        choice_order = q.get("AnswerOrder") or list(choices_raw.keys())
+        sub_raw = q.get("Choices") or {}
+        sub_order = q.get("ChoiceOrder") or list(sub_raw.keys())
+    else:
+        choices_raw = q.get("Choices") or {}
+        choice_order = q.get("ChoiceOrder") or list(choices_raw.keys())
+        sub_raw = q.get("Answers") or {}
+        sub_order = q.get("AnswerOrder") or list(sub_raw.keys())
     recode_values = q.get("RecodeValues") or {}
 
     choices: list[Choice] = []
@@ -406,8 +434,6 @@ def _parse_question(qid: str, q: dict[str, Any], origin: str = "") -> Question:
             recode=recode_int,
         ))
 
-    sub_raw = q.get("Answers") or {}
-    sub_order = q.get("AnswerOrder") or list(sub_raw.keys())
     sub_questions: list[Choice] = []
     for sid in sub_order:
         s = sub_raw.get(str(sid)) or sub_raw.get(sid)

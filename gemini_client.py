@@ -426,7 +426,10 @@ def _build_prompt(
             else:
                 lines.append("  (select exactly one)")
         elif q.is_matrix:
-            lines.append("  Rate each row on the scale below:")
+            if q.sub_selector == "MultipleAnswer":
+                lines.append("  For each row, select every option that applies:")
+            else:
+                lines.append("  Rate each row on the scale below:")
             for s in q.sub_questions:
                 lines.append(f"    row sub_id={s.choice_id}: {s.text}")
             for c in q.choices:
@@ -446,7 +449,11 @@ def _format_answer_for_recap(q: Question, value: Any) -> str:
         parts = []
         for sub_id, choice_id in value.items():
             sub_text = next((s.text for s in q.sub_questions if s.choice_id == sub_id), sub_id)
-            parts.append(f"{sub_text}={_choice_text(q, choice_id)}")
+            if isinstance(choice_id, list):  # multi-answer matrix row
+                chosen = ", ".join(_choice_text(q, c) for c in choice_id)
+            else:
+                chosen = _choice_text(q, choice_id)
+            parts.append(f"{sub_text}={chosen}")
         return "; ".join(parts)
     return str(value)
 
@@ -484,7 +491,13 @@ def _schema_for_question(q: Question) -> dict[str, Any]:
         sub_props = {}
         valid_ids = [c.choice_id for c in q.choices]
         for s in q.sub_questions:
-            sub_props[s.choice_id] = {"type": "string", "enum": valid_ids}
+            if q.sub_selector == "MultipleAnswer":
+                sub_props[s.choice_id] = {
+                    "type": "array",
+                    "items": {"type": "string", "enum": valid_ids},
+                }
+            else:
+                sub_props[s.choice_id] = {"type": "string", "enum": valid_ids}
         return {
             "type": "object",
             "properties": sub_props,

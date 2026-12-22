@@ -51,8 +51,45 @@ class QsfError(ValueError):
 
 
 # Question (type, selector-prefix) pairs that are dropped at parse time:
-# machinery for human respondents that an AI panel never needs.
-_DROP_QUESTION_TYPES = {"Timing", "Captcha", "Meta"}
+# machinery for human respondents that an AI panel never needs. (FileUpload,
+# Signature, and Draw collect physical artifacts — a human-respondent export
+# would just have a file reference there, so dropping them IS the faithful
+# simulation of the rest of the survey.)
+_DROP_QUESTION_TYPES = {"Timing", "Captcha", "Meta", "FileUpload", "Signature", "Draw"}
+
+# Question types the engine + prompt builder can execute faithfully. Anything
+# not here and not dropped fails validation with a type-specific reason.
+_EXECUTABLE_QUESTION_TYPES = {"MC", "TE", "Matrix", "Slider", "DB"}
+
+# Human-readable names for the types we reject, so the error says what the
+# user actually built rather than a QSF code.
+_QUESTION_TYPE_LABELS = {
+    "RO": "Rank Order",
+    "CS": "Constant Sum",
+    "SBS": "Side by Side",
+    "DD": "Drill Down",
+    "PGR": "Pick, Group & Rank",
+    "HeatMap": "Heat Map",
+    "HotSpot": "Hot Spot",
+    "SS": "Graphic Slider",
+    "DynamicMatrix": "Dynamic Matrix",
+    "TreeSelect": "Tree Select",
+}
+
+# Matrix variants we can execute: standard Likert rows with single- or
+# multi-answer selection (DL = per-row dropdown, same single-answer shape).
+_EXECUTABLE_MATRIX_SELECTORS = {"Likert"}
+_EXECUTABLE_MATRIX_SUBSELECTORS = {"SingleAnswer", "MultipleAnswer", "DL"}
+
+# Carry-forward locators we can resolve against local session state.
+_CARRY_LOCATOR_RE = re.compile(
+    r"^q://([^/]+)/(Selected|Unselected|Displayed)Choices$"
+)
+
+_REJECT_FOOTER = (
+    "Run this survey through the Qualtrics API connection instead, or email "
+    "hello@doppelgangerlabs.com and we'll help."
+)
 
 # Flow element types we can execute faithfully.
 _SUPPORTED_FLOW_TYPES = {
@@ -155,6 +192,7 @@ def parse_qsf(qsf: str | bytes | dict) -> ParsedQsf:
         raw_question_payloads=question_payloads,
     )
     _transform_sliders(parsed)
+    _transform_forms(parsed)
     return parsed
 
 
@@ -222,6 +260,33 @@ def _transform_sliders(parsed: ParsedQsf) -> None:
         # Children inherit the parent's slot in block order via _expand_qid.
 
 
+def _transform_forms(parsed: ParsedQsf) -> None:
+    """TE/FORM = several labeled text fields in one question. Split into one
+    text-entry item per field (mirrors the slider transform) so each field
+    gets its own answer instead of one mushed free-text blob."""
+    for qid in list(parsed.questions):
+        q = parsed.questions[qid]
+        if q.question_type != "TE" or q.selector != "FORM":
+            continue
+        fields = q.choices
+        if not fields:
+            continue  # degenerate FORM with no fields: leave as plain TE
+        del parsed.questions[qid]
+        dl = parsed.display_logic.pop(qid, None)
+        for f in fields:
+            item = replace(
+                q,
+                qid=f"{qid}_{f.choice_id}",
+                export_tag=f"{q.export_tag}_{f.choice_id}",
+                selector="SL",
+                prompt_text=f"{q.prompt_text}\n{f.text}",
+                choices=[], sub_questions=[],
+            )
+            parsed.questions[item.qid] = item
+            if dl is not None:
+                parsed.display_logic[item.qid] = dl
+
+
 # ── Validation ───────────────────────────────────────────────────────────────
 
 def validate_qsf(parsed: ParsedQsf) -> list[str]:
@@ -259,6 +324,42 @@ def validate_qsf(parsed: ParsedQsf) -> list[str]:
 
     for qid, dl in parsed.display_logic.items():
         _validate_logic(dl, f"display logic on {qid}", add)
+
+    # Question types: reject anything we can't execute faithfully, naming the
+    # question and the type so the user knows exactly what to change.
+    for qid, payload in parsed.raw_question_payloads.items():
+        qtype = payload.get("QuestionType") or ""
+        if qtype in _DROP_QUESTION_TYPES:
+            continue
+        tag = payload.get("DataExportTag") or qid
+        if qtype not in _EXECUTABLE_QUESTION_TYPES:
+            label = _QUESTION_TYPE_LABELS.get(qtype, qtype or "an unrecognized type")
+            add(f"Question “{tag}” is a {label} question, which QSF mode can't "
+                f"simulate faithfully yet — we reject the survey rather than guess "
+                f"at answers. {_REJECT_FOOTER}")
+            continue
+        if qtype == "Matrix":
+            sel = payload.get("Selector") or ""
+            sub = payload.get("SubSelector") or ""
+            if (sel not in _EXECUTABLE_MATRIX_SELECTORS
+                    or sub not in _EXECUTABLE_MATRIX_SUBSELECTORS):
+                add(f"Question “{tag}” uses the {sel or '?'}/{sub or '?'} matrix "
+                    f"variant; QSF mode supports standard Likert matrices "
+                    f"(single or multiple answer) only. {_REJECT_FOOTER}")
+        dyn = payload.get("DynamicChoicesData") or payload.get("DynamicChoices")
+        if isinstance(dyn, dict):
+            locator = dyn.get("Locator") or ""
+            m = _CARRY_LOCATOR_RE.match(locator)
+            if not m:
+                add(f"Question “{tag}” carries forward choices via “{locator}”, "
+                    f"a form we can't resolve locally. {_REJECT_FOOTER}")
+            elif m.group(1) not in parsed.raw_question_payloads:
+                add(f"Question “{tag}” carries forward choices from "
+                    f"{m.group(1)}, which doesn't exist in this file. {_REJECT_FOOTER}")
+            elif qtype not in ("MC", "Matrix"):
+                add(f"Question “{tag}” uses carry-forward on a {qtype} question; "
+                    f"QSF mode supports carry-forward into multiple-choice and "
+                    f"matrix questions only. {_REJECT_FOOTER}")
 
     # Image stimuli: never drop images silently. If a question's HTML contains
     # an <img> that extract_image_urls couldn't resolve to an absolute URL,
@@ -401,7 +502,7 @@ class LocalSessionEngine:
             elif t in ("Block", "Standard"):
                 block = self._p.blocks.get(node.get("ID") or "")
                 if block is not None:
-                    yield self._emit_block(block, state)
+                    yield from self._emit_block_waves(block, state)
             elif t in ("BlockRandomizer", "Randomizer"):
                 children = node.get("Flow") or []
                 if children:
@@ -443,18 +544,87 @@ class LocalSessionEngine:
                 counts[idx] += 1
         return [child for _idx, child in chosen]
 
-    def _emit_block(self, block: dict, state: _SessionState) -> list[Question]:
+    def _emit_block_waves(self, block: dict, state: _SessionState) -> Iterator[list[Question]]:
+        """Emit a block's questions, honoring in-page display logic.
+
+        Wave 1 is every question whose display logic passes now. A question
+        with in-page logic that fails stays pending and is re-evaluated after
+        each wave's answers are recorded (the generator resumes only after
+        advance_session calls _record), so a same-page selection reveals its
+        follow-up question exactly like the live Qualtrics page does.
+        """
+        first: list[Question] = []
+        pending: list[Question] = []
+        for q in self._block_questions(block):
+            dl = self._p.display_logic.get(q.qid)
+            if dl is None or _eval_logic(dl, state):
+                item = self._finalize(q, state)
+                if item is not None:
+                    first.append(item)
+            elif dl.get("inPage"):
+                pending.append(q)
+        yield first
+        while pending:
+            ready = [q for q in pending
+                     if _eval_logic(self._p.display_logic[q.qid], state)]
+            if not ready:
+                break
+            pending = [q for q in pending if q not in ready]
+            wave = []
+            for q in ready:
+                item = self._finalize(q, state)
+                if item is not None:
+                    wave.append(item)
+            if not wave:
+                break  # all newly-ready questions skipped (empty carry-forward)
+            yield wave
+
+    def _block_questions(self, block: dict) -> list[Question]:
         out: list[Question] = []
         for element in block.get("BlockElements") or []:
             if element.get("Type") != "Question":
                 continue  # page breaks etc.
-            for q in self._expand_qid(element.get("QuestionID") or ""):
-                dl = self._p.display_logic.get(q.qid)
-                if dl is not None and not _eval_logic(dl, state):
-                    continue
-                state.displayed.add(q.qid)
-                out.append(replace(q, prompt_text=_resolve_pipes(q.prompt_text, state, self._p)))
+            out.extend(self._expand_qid(element.get("QuestionID") or ""))
         return out
+
+    def _finalize(self, q: Question, state: _SessionState) -> Question | None:
+        """Carry-forward + piping + displayed-tracking for a question whose
+        display logic has passed. Returns None when the question shouldn't
+        appear at all (nothing carried forward)."""
+        payload = self._p.raw_question_payloads.get(q.qid.split("_")[0]) or {}
+        dyn = payload.get("DynamicChoicesData") or payload.get("DynamicChoices")
+        if isinstance(dyn, dict):
+            carried = self._carry_forward(q, dyn.get("Locator") or "", state)
+            if carried is None:
+                return None
+            q = carried
+        state.displayed.add(q.qid)
+        return replace(q, prompt_text=_resolve_pipes(q.prompt_text, state, self._p))
+
+    def _carry_forward(self, q: Question, locator: str, state: _SessionState) -> Question | None:
+        """Materialize carried-forward options from this session's answers.
+        MC destinations carry into choices; Matrix destinations carry into the
+        row statements (the scale stays the destination's own). Returns None
+        when nothing carries — Qualtrics renders an empty shell, we skip."""
+        m = _CARRY_LOCATOR_RE.match(locator)
+        if not m:
+            return None  # validation rejects these; defensive skip
+        src_qid, mode = m.group(1), m.group(2)
+        src = self._p.questions.get(src_qid)
+        if src is None or src_qid not in state.displayed:
+            return None
+        selected = state.selected.get(src_qid, set())
+        if mode == "Selected":
+            carried = [c for c in src.choices if c.choice_id in selected]
+        elif mode == "Unselected":
+            carried = [c for c in src.choices if c.choice_id not in selected]
+        else:  # Displayed
+            carried = list(src.choices)
+        if not carried:
+            return None
+        if q.is_matrix:
+            return replace(q, sub_questions=carried)
+        return replace(q, choices=carried)
 
     def _expand_qid(self, qid: str) -> list[Question]:
         """A block references the original QID; sliders may have been split
@@ -478,13 +648,16 @@ class LocalSessionEngine:
                         str(cid) for cid, v in value.items()
                         if isinstance(v, dict) and v.get("selected")
                     }
-                else:  # matrix: sub -> {choice: {selected}}
+                else:  # matrix: sub -> {choice: {selected}} (1+ per row)
                     rows: dict[str, str] = {}
                     for sub, inner in value.items():
                         if isinstance(inner, dict):
-                            for cid, flag in inner.items():
-                                if isinstance(flag, dict) and flag.get("selected"):
-                                    rows[str(sub)] = str(cid)
+                            sel = sorted(
+                                str(cid) for cid, flag in inner.items()
+                                if isinstance(flag, dict) and flag.get("selected")
+                            )
+                            if sel:
+                                rows[str(sub)] = ",".join(sel)
                     state.matrices[qid] = rows
             else:
                 state.texts[qid] = str(value)

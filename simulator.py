@@ -595,8 +595,12 @@ def _gemini_answers_to_qualtrics(
 
         elif q.is_matrix and isinstance(value, dict):
             out[qid] = {
-                str(sub_id): {str(choice_id): {"selected": True}}
-                for sub_id, choice_id in value.items()
+                str(sub_id): (
+                    {str(cid): {"selected": True} for cid in chosen}
+                    if isinstance(chosen, list)
+                    else {str(chosen): {"selected": True}}
+                )
+                for sub_id, chosen in value.items()
             }
 
         else:
