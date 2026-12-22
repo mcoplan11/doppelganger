@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE}/blog`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE}/security`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE}/sample-size-calculator`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE}/prolific-cost-calculator`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/biases`, changeFrequency: "monthly", priority: 0.8 },
     ...BIASES.map((b) => ({
       url: `${SITE}/biases/${b.slug}`,
