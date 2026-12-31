@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@paypal/react-paypal-js": "^10.6.0",
     "@stripe/stripe-js": "^9.7.0",
     "@vercel/analytics": "^2.0.1",
     "ag-grid-community": "^36.2.0",
