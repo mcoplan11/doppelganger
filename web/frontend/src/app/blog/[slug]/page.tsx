@@ -62,7 +62,7 @@ export default async function BlogPost({
         headline: post.title,
         description: post.description,
         datePublished: post.date,
-        dateModified: post.date,
+        dateModified: post.updated ?? post.date,
         url: `${SITE}/blog/${post.slug}`,
         mainEntityOfPage: `${SITE}/blog/${post.slug}`,
         author: { "@id": `${SITE}/#organization` },
@@ -76,6 +76,18 @@ export default async function BlogPost({
           { "@type": "ListItem", position: 3, name: post.title, item: `${SITE}/blog/${post.slug}` },
         ],
       },
+      ...(post.faq?.length
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: post.faq.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 
@@ -93,10 +105,25 @@ export default async function BlogPost({
           {post.title}
         </h1>
         <p className="text-sm text-slate-400 mb-8">
-          {formatDate(post.date)} · {post.readMinutes} min read
+          {post.updated ? `Updated ${formatDate(post.updated)}` : formatDate(post.date)} ·{" "}
+          {post.readMinutes} min read
         </p>
 
         <Body />
+
+        {post.faq?.length ? (
+          <section>
+            <h2 className="font-serif text-2xl font-bold text-slate-900 mt-10 mb-3">
+              Frequently asked questions
+            </h2>
+            {post.faq.map((f) => (
+              <div key={f.q} className="mb-5">
+                <h3 className="font-semibold text-slate-900 mb-1">{f.q}</h3>
+                <p className="text-slate-700 leading-relaxed">{f.a}</p>
+              </div>
+            ))}
+          </section>
+        ) : null}
 
         <div className="mt-12 border-t border-slate-200 pt-8">
           <Link

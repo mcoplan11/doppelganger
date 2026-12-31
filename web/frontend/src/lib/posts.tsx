@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 // Blog content lives here as typed data + JSX bodies. No markdown/MDX dependency —
@@ -24,7 +25,11 @@ export type Post = {
   seoTitle?: string;
   description: string;
   date: string; // ISO YYYY-MM-DD
+  /** ISO date of the last substantive update; shown in the byline and dateModified. */
+  updated?: string;
   readMinutes: number;
+  /** Optional FAQ, rendered after the body and emitted as FAQPage structured data. */
+  faq?: { q: string; a: string }[];
   Body: () => ReactNode;
 };
 
@@ -37,6 +42,33 @@ function H2({ children }: { children: ReactNode }) {
 }
 function Ul({ children }: { children: ReactNode }) {
   return <ul className="list-disc pl-6 space-y-2 mb-4 text-slate-700 leading-relaxed">{children}</ul>;
+}
+function Shot({
+  src,
+  alt,
+  width,
+  height,
+  caption,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption: string;
+}) {
+  return (
+    <figure className="my-6">
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        sizes="(max-width: 672px) 100vw, 672px"
+        className="w-full h-auto rounded-lg border border-slate-200"
+      />
+      <figcaption className="text-sm text-slate-500 mt-2">{caption}</figcaption>
+    </figure>
+  );
 }
 function Ext({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -191,30 +223,41 @@ export const POSTS: Post[] = [
   },
   {
     slug: "synthetic-respondent-tools",
-    seoTitle: "Synthetic Users alternatives: synthetic respondent tools compared",
+    seoTitle: "Synthetic respondent tools compared (2026): an honest guide",
     title: "Synthetic respondent tools in 2026: an honest comparison",
     description:
-      "Synthetic Users, Evidenza, Yabble, Fairgen, and Doppelganger compared: what each tool actually does, which runs your real survey instrument, and when you shouldn't use any of them.",
+      "Synthetic Users, Qualtrics synthetic panels, Aaru, Simile, Electric Twin, Evidenza, Yabble, Fairgen, Ask Rally, and Doppelganger compared: what each does, which run your real survey, and what they cost.",
     date: "2026-11-08",
-    readMinutes: 7,
+    updated: "2026-12-31",
+    readMinutes: 9,
     Body: () => (
       <>
         <P>
-          &ldquo;Synthetic respondents&rdquo; has become an umbrella label for at least three
-          genuinely different products: AI personas you interview in a chat window, statistical
-          boosts that stretch a real human sample, and simulated panels that answer questions you
-          describe to them. They get compared as if they were interchangeable; they are not. Here
-          is what the major tools actually do, where each is strong, and the one question that
+          &ldquo;Synthetic respondents&rdquo; has become an umbrella label for several genuinely
+          different products: AI personas you interview, simulated populations you query, models
+          built from your own past research, and tools that run AI respondents through an actual
+          survey. They get compared as if they were interchangeable; they are not. Here is what the
+          main tools do as of December 2026, where each is strong, and the one question that
           separates them for anyone running a real study.
+        </P>
+        <P>
+          Looking specifically for a replacement for one vendor? See{" "}
+          <Link
+            href="/blog/synthetic-users-alternatives"
+            className="text-blue-700 hover:text-blue-800 underline underline-offset-2"
+          >
+            Synthetic Users alternatives
+          </Link>
+          .
         </P>
 
         <H2>The question that sorts the category</H2>
         <P>
           <strong>Does the tool run your actual survey instrument, or a description of it?</strong>{" "}
-          Most synthetic-respondent platforms have you describe your study, paste in questions, or
-          chat with personas. That&apos;s useful for early discovery, but your experiment isn&apos;t a
-          description. It&apos;s a specific Qualtrics survey with a randomizer, branching, display
-          logic, counterbalancing, and exact wording. If the simulation doesn&apos;t execute that
+          Most synthetic-respondent platforms have you describe your study, rebuild your questions
+          in their editor, or chat with personas. That&apos;s useful for early discovery, but your
+          experiment isn&apos;t a description. It&apos;s a specific survey with a randomizer,
+          branching, display logic, and exact wording. If the simulation doesn&apos;t execute that
           instrument, it can&apos;t tell you whether <em>the study you&apos;re about to pay to
           field</em> works: whether the manipulation moves anything, whether the logic routes
           correctly, whether the wording survives contact with a reader.
@@ -224,91 +267,153 @@ export const POSTS: Post[] = [
         <Ul>
           <li>
             <strong><Ext href="https://www.syntheticusers.com/">Synthetic Users</Ext></strong>:
-            AI personas (with OCEAN personality profiles) you interview in a conversational
-            format. Built for qualitative UX discovery and product research: exploring reactions,
-            generating hypotheses, stress-testing concepts in an afternoon. It is an interview
-            tool, not a survey engine: there&apos;s no randomized instrument being executed.
+            started as AI interviews with personas (each with an OCEAN personality profile) and
+            remains strongest there. Through late 2026 it added surveys, concept tests, card sorts,
+            and tree tests, built inside its own study planner. Annual plans start at $12,500 per
+            year.
           </li>
           <li>
-            <strong><Ext href="https://www.evidenza.ai/">Evidenza</Ext></strong>: enterprise
-            synthetic-audience platform aimed at B2B and hard-to-reach buyers (their customer list
-            runs toward BlackRock and Microsoft). Strong for market sizing, messaging, and
-            audiences you can&apos;t practically recruit. Enterprise sales process and pricing to
-            match.
+            <strong>
+              <Ext href="https://www.qualtrics.com/support/survey-platform/distributions-module/synthetic-panels/">
+                Qualtrics synthetic panels
+              </Ext>
+            </strong>
+            : Qualtrics&apos; own synthetic respondents, which answer a published Qualtrics survey
+            with randomization and branching. In preview for US general-population audiences in
+            English, bought as enterprise credits through an account executive.
           </li>
           <li>
-            <strong><Ext href="https://www.yabble.com/">Yabble</Ext></strong> (now part of YouGov):
-            &ldquo;Virtual Audiences&rdquo; blending LLMs with YouGov&apos;s behavioral data,
-            sold as a subscription (reported from around $800/month). Consumer-insights oriented:
-            ask questions of a synthetic audience, get directional answers fast.
+            <strong><Ext href="https://aaru.com/">Aaru</Ext></strong>: enterprise population
+            simulation for quantitative questions, MaxDiff, and conjoint. You pose a question and
+            it builds the study. Sales-led pricing.
           </li>
           <li>
-            <strong><Ext href="https://www.fairgen.ai/">Fairgen</Ext></strong>: a different
-            animal. It doesn&apos;t simulate respondents at all. It learns the structure of a real
-            fielded survey and statistically boosts under-sampled segments, roughly doubling a
-            subgroup&apos;s effective sample. The most statistically conservative option here,
-            and only applicable after you already have human data.
+            <strong><Ext href="https://www.simile.com/">Simile</Ext></strong>: simulated
+            populations from the Stanford team behind the &ldquo;generative agents&rdquo; research.
+            Waitlist only at the time of writing.
+          </li>
+          <li>
+            <strong><Ext href="https://www.electrictwin.com/">Electric Twin</Ext></strong>:
+            builds a synthetic audience from your own survey, focus group, or interview data, which
+            you then query by chat. Licensed per audience. Notable for a pre-registered validation
+            benchmark.
+          </li>
+          <li>
+            <strong><Ext href="https://www.evidenza.ai/">Evidenza</Ext></strong>: mostly a
+            done-for-you service for B2B and B2C synthetic research (segmentation, positioning,
+            messaging), priced by proposal.
+          </li>
+          <li>
+            <strong><Ext href="https://www.yabble.com/">Yabble</Ext></strong> (backed by YouGov):
+            &ldquo;Virtual Audiences&rdquo; plus AI analysis tools, sold as an annual
+            subscription; published tiers start at $8,900 per year.
+          </li>
+          <li>
+            <strong><Ext href="https://www.fairgen.ai/">Fairgen</Ext></strong>: known for boosting
+            small subgroups in survey data you&apos;ve already collected; its platform now centers
+            on digital twins, AI interviews, and surveys for consumer brands.
+          </li>
+          <li>
+            <strong><Ext href="https://askrally.com/">Ask Rally</Ext></strong>: cheap, self-serve
+            virtual focus groups and polls, with plans from free to $500 per month. Positioned as
+            directional.
           </li>
           <li>
             <strong>Doppelganger</strong> (this site): runs AI respondents through your{" "}
-            <em>actual Qualtrics survey</em>: upload the .qsf or connect the API, and your own
-            randomizer assigns conditions, your branching fires, your exact wording and image
-            stimuli are what respondents see. Built for experimenters who want a pretest before
-            paying for participants, priced per respondent (about $0.04) with no subscription or
-            sales call.
+            <em>existing Qualtrics survey</em>: upload the .qsf or connect the API, and your own
+            randomizer assigns conditions, your branching fires, and respondents see your exact
+            wording and images. Built for experimenters who want a pretest before paying for
+            participants. Pay per respondent (about $0.02 to $0.04), no subscription.
           </li>
         </Ul>
 
-        <div className="overflow-hidden rounded-lg border border-slate-200 mb-6">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 mb-6">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-slate-50 text-slate-600">
                 <th className="text-left font-semibold px-4 py-2">Tool</th>
-                <th className="text-left font-semibold px-4 py-2">Built for</th>
-                <th className="text-left font-semibold px-4 py-2">Runs your real instrument?</th>
-                <th className="text-left font-semibold px-4 py-2">Pricing model</th>
+                <th className="text-left font-semibold px-4 py-2">Best for</th>
+                <th className="text-left font-semibold px-4 py-2">Runs your existing survey?</th>
+                <th className="text-left font-semibold px-4 py-2">Pricing (public info)</th>
               </tr>
             </thead>
             <tbody className="text-slate-700">
               <tr className="border-t border-slate-100">
                 <td className="px-4 py-2 font-medium">Synthetic Users</td>
-                <td className="px-4 py-2">Qualitative UX interviews</td>
-                <td className="px-4 py-2 text-slate-400">No (conversational personas)</td>
-                <td className="px-4 py-2">Subscription</td>
+                <td className="px-4 py-2">Qualitative interviews, UX research</td>
+                <td className="px-4 py-2 text-slate-500">No (rebuilt in its own planner)</td>
+                <td className="px-4 py-2">Annual, from $12,500/yr</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Qualtrics synthetic panels</td>
+                <td className="px-4 py-2">US gen-pop survey fielding</td>
+                <td className="px-4 py-2 text-green-700 font-semibold">Yes (inside Qualtrics)</td>
+                <td className="px-4 py-2">Enterprise credits</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Aaru</td>
+                <td className="px-4 py-2">Enterprise population simulation</td>
+                <td className="px-4 py-2 text-slate-500">No (builds from your question)</td>
+                <td className="px-4 py-2">Contact sales</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Simile</td>
+                <td className="px-4 py-2">Enterprise simulated populations</td>
+                <td className="px-4 py-2 text-slate-500">Not described</td>
+                <td className="px-4 py-2">Waitlist</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Electric Twin</td>
+                <td className="px-4 py-2">Audiences built from your own data</td>
+                <td className="px-4 py-2 text-slate-500">No (chat queries)</td>
+                <td className="px-4 py-2">License per audience</td>
               </tr>
               <tr className="border-t border-slate-100">
                 <td className="px-4 py-2 font-medium">Evidenza</td>
-                <td className="px-4 py-2">Enterprise B2B audiences</td>
-                <td className="px-4 py-2 text-slate-400">No (described studies)</td>
-                <td className="px-4 py-2">Enterprise contract</td>
+                <td className="px-4 py-2">Done-for-you B2B/B2C research</td>
+                <td className="px-4 py-2 text-slate-500">Unclear</td>
+                <td className="px-4 py-2">By proposal</td>
               </tr>
               <tr className="border-t border-slate-100">
-                <td className="px-4 py-2 font-medium">Yabble / YouGov</td>
+                <td className="px-4 py-2 font-medium">Yabble</td>
                 <td className="px-4 py-2">Consumer insights Q&amp;A</td>
-                <td className="px-4 py-2 text-slate-400">No (virtual audience queries)</td>
-                <td className="px-4 py-2">Subscription (~$800/mo reported)</td>
+                <td className="px-4 py-2 text-slate-500">No (audience queries)</td>
+                <td className="px-4 py-2">Annual, from $8,900/yr</td>
               </tr>
               <tr className="border-t border-slate-100">
                 <td className="px-4 py-2 font-medium">Fairgen</td>
-                <td className="px-4 py-2">Boosting real human samples</td>
-                <td className="px-4 py-2">N/A (augments fielded data)</td>
-                <td className="px-4 py-2">Enterprise contract</td>
+                <td className="px-4 py-2">Consumer brands; boosting fielded data</td>
+                <td className="px-4 py-2 text-slate-500">Boosts data you already collected</td>
+                <td className="px-4 py-2">Not published</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Ask Rally</td>
+                <td className="px-4 py-2">Quick virtual focus groups</td>
+                <td className="px-4 py-2 text-slate-500">No (prompts and polls)</td>
+                <td className="px-4 py-2">Free to $500/mo</td>
               </tr>
               <tr className="border-t border-slate-100">
                 <td className="px-4 py-2 font-medium">Doppelganger</td>
                 <td className="px-4 py-2">Pretesting survey experiments</td>
-                <td className="px-4 py-2 text-green-700 font-semibold">Yes (your Qualtrics survey, real randomizer)</td>
-                <td className="px-4 py-2">Per respondent (~$0.04), free trial</td>
+                <td className="px-4 py-2 text-green-700 font-semibold">Yes (your .qsf or API, real randomizer)</td>
+                <td className="px-4 py-2">Pay per respondent (~$0.02 to $0.04)</td>
               </tr>
             </tbody>
           </table>
         </div>
+        <P>
+          <em>
+            Based on each vendor&apos;s public website as of December 31, 2026. Products in this
+            space change quickly; check the vendor&apos;s site before you buy.
+          </em>
+        </P>
 
         <H2>What about validity?</H2>
         <P>
           Every vendor on this list (us included) should be pressed on the same question: where is
-          the published validation? Independent aggregations of synthetic-vs-human comparisons are
-          sobering: one{" "}
+          the published validation, and who ran it? Most accuracy figures in this market are
+          vendor-reported, with different metrics and baselines, so they can&apos;t be compared
+          directly. Independent aggregations of synthetic-vs-human comparisons are sobering: one{" "}
           <Ext href="https://insightinnovationventures.substack.com/p/synthetic-sample-is-not-the-market">
             review of 285 published comparisons
           </Ext>{" "}
@@ -354,9 +459,36 @@ export const POSTS: Post[] = [
     seoTitle: "How to generate test responses in Qualtrics (step by step)",
     title: "How to generate test responses in Qualtrics (and what they can't catch)",
     description:
-      "Step-by-step: how to generate test responses in Qualtrics, what random test data is good for, what it misses, and when you need respondents that actually read the questions.",
+      "Step by step: how to generate test responses in Qualtrics, the additional options, how to delete test data, whether it counts toward your license, and what random test data can't catch.",
     date: "2026-11-02",
-    readMinutes: 5,
+    updated: "2026-12-31",
+    readMinutes: 8,
+    faq: [
+      {
+        q: "Where is Generate test responses in Qualtrics?",
+        a: "In the survey editor, open the Survey tab, click Tools, and select Generate test responses. Enter the number of responses and click Generate.",
+      },
+      {
+        q: "Do Qualtrics test responses count toward my response limit?",
+        a: "No. Qualtrics says generated test responses do not count toward license limits or auditable responses. Responses submitted through your real anonymous link do count, even when you are testing.",
+      },
+      {
+        q: "How do I delete test responses in Qualtrics?",
+        a: "In Data & Analysis, add a filter for Survey Metadata > Response Type > Is > Survey Test, select all, click the trash icon, and choose Delete all survey tests.",
+      },
+      {
+        q: "Why can't I generate test responses?",
+        a: "Common causes are an authenticator in the survey flow, unsupported question types (constant sum, star slider, graphic slider, profile, carousel matrix), or validation that can't be satisfied. In Employee Experience projects you also need the Edit Survey Response permission.",
+      },
+      {
+        q: "Do test responses trigger quotas and emails?",
+        a: "Yes. Generated test responses fill quotas and fire workflows, including email tasks and triggers, so set those up after testing or reset quota counts afterwards.",
+      },
+      {
+        q: "Can test responses tell me if my experiment works?",
+        a: "No. The generator picks answers at random, so every condition looks the same. It checks your data pipeline and routing, not whether your manipulation changes anything. For that you need respondents that read the questions, such as a human pilot or AI respondents.",
+      },
+    ],
     Body: () => (
       <>
         <P>
@@ -367,16 +499,194 @@ export const POSTS: Post[] = [
 
         <H2>How to generate test responses in Qualtrics</H2>
         <ol className="list-decimal pl-6 space-y-2 mb-4 text-slate-700 leading-relaxed">
-          <li>Open your survey project in Qualtrics.</li>
+          <li>Open your survey project and go to the <strong>Survey</strong> tab.</li>
           <li>Click <strong>Tools</strong> in the survey editor toolbar.</li>
-          <li>Select <strong>Review</strong>, then <strong>Generate test responses</strong>.</li>
-          <li>Choose how many responses to generate and confirm.</li>
+          <li>Select <strong>Generate test responses</strong>.</li>
           <li>
-            Open <strong>Data &amp; Analysis</strong> to inspect the generated data. When
-            you&apos;re done, filter and delete the test responses (they&apos;re flagged as survey
-            previews) before collecting real data.
+            Enter how many responses you want. Optionally open <strong>Additional options</strong>{" "}
+            (see below).
+          </li>
+          <li>Click <strong>Generate</strong>.</li>
+          <li>
+            Open <strong>Data &amp; Analysis</strong> to inspect the results. Delete the test
+            responses before you collect real data (steps below).
           </li>
         </ol>
+        <Shot
+          src="/blog/qualtrics-test-responses/tools-menu-generate-test-responses.png"
+          width={873}
+          height={613}
+          alt="Qualtrics survey editor with the Tools menu open, showing Generate test responses between Manage reusable choices and Review"
+          caption="Generate test responses sits directly in the Tools menu of the survey editor."
+        />
+        <Shot
+          src="/blog/qualtrics-test-responses/generate-test-responses-dialog.png"
+          width={1002}
+          height={599}
+          alt="The Generate test responses dialog with a Responses field set to 5, a Generate button, and a collapsed Additional options section"
+          caption="Enter the number of responses and click Generate. The note confirms responses use the draft version of your survey."
+        />
+        <P>
+          Qualtrics generates responses from the <strong>draft</strong> version of your survey, so
+          you can run this before you publish. There&apos;s no documented maximum per batch for
+          standard survey projects, but large requests can time out; if that happens, generate in
+          smaller batches. (Employee Experience projects allow up to 5,000 per batch.)
+        </P>
+        <Shot
+          src="/blog/qualtrics-test-responses/test-results-summary.png"
+          width={1002}
+          height={599}
+          alt="Generate test responses dialog after a run, showing a log of saved responses and a Survey Test Summary with 5 test iterations and 5 saved responses"
+          caption="When the run finishes, the dialog shows a log and a summary of how many responses were saved."
+        />
+
+        <H2>The additional options</H2>
+        <Ul>
+          <li>
+            <strong>Allow unanswered questions:</strong> lets the generator skip questions at
+            random, which is useful for checking how your data handles missing values. Don&apos;t
+            combine it with force response.
+          </li>
+          <li>
+            <strong>Show verbose output:</strong> lists, for each generated response, which blocks
+            and questions it saw, in what order, and whether randomization applied. This is the
+            fastest way to confirm your randomizer and branching are routing people correctly.
+          </li>
+          <li>
+            <strong>Additional URL parameters:</strong> sets embedded data values (for example{" "}
+            <code>&amp;condition=treatment</code>) on every generated response. The field must
+            exist as embedded data in your survey flow. Use this to test one specific path, such as
+            a single condition or a panel source.
+          </li>
+        </Ul>
+        <Shot
+          src="/blog/qualtrics-test-responses/additional-options.png"
+          width={1002}
+          height={597}
+          alt="Additional options expanded, showing toggles for Allow unanswered questions and Show verbose output, and a text box for Additional URL parameters"
+          caption="The three additional options."
+        />
+
+        <H2>How to find and delete test responses</H2>
+        <P>
+          Generated responses are marked with Response Type <strong>Survey Test</strong> (status
+          code 2), and the <code>DistributionChannel</code> column in exported data reads{" "}
+          <code>test</code>. To remove them:
+        </P>
+        <Shot
+          src="/blog/qualtrics-test-responses/data-table-survey-test.png"
+          width={1845}
+          height={855}
+          alt="Qualtrics Data and Analysis data table listing five responses, each with Response Type Survey Test, progress 100%, and duration 0 seconds"
+          caption="Generated responses in Data & Analysis, labeled Survey Test."
+        />
+        <ol className="list-decimal pl-6 space-y-2 mb-4 text-slate-700 leading-relaxed">
+          <li>
+            In <strong>Data &amp; Analysis</strong>, click <strong>Add filter</strong>.
+          </li>
+          <li>
+            Choose <strong>Survey Metadata</strong> &rarr; <strong>Response Type</strong> &rarr;{" "}
+            <strong>Is</strong> &rarr; <strong>Survey Test</strong>, and apply.
+          </li>
+          <li>
+            Select all responses, click the trash icon, and choose{" "}
+            <strong>Delete all survey tests</strong>.
+          </li>
+        </ol>
+        <P>
+          Responses you submit yourself through Preview are labeled <strong>Survey Preview</strong>{" "}
+          (status 1) instead, so remove those with a second filter if you previewed end to end.
+        </P>
+        <P>
+          If you&apos;d rather keep the test data, hide it instead: create and save a filter where{" "}
+          <strong>Response Type does not include Survey Test</strong>, and apply it whenever you
+          analyze or export.
+        </P>
+        <Shot
+          src="/blog/qualtrics-test-responses/filter-exclude-survey-test.png"
+          width={993}
+          height={733}
+          alt="Qualtrics Add Filter dialog with a saved filter named Remove Survey Test, defined as Response Type does not include Survey Test"
+          caption="A saved filter that excludes test responses without deleting them."
+        />
+
+        <H2>Do test responses count toward your Qualtrics license?</H2>
+        <P>
+          No. Qualtrics states that generated test responses don&apos;t count toward your
+          license&apos;s response limits or auditable responses. Completed Preview responses
+          don&apos;t count either. Responses submitted through your real anonymous link{" "}
+          <em>do</em> count, even if it&apos;s just you testing.
+        </P>
+
+        <H2>Watch out: quotas and workflows still fire</H2>
+        <P>
+          Generated test responses fill quotas and trigger workflows, including email tasks and
+          email triggers. If your survey sends notifications or uses quotas to close recruitment,
+          generate tests before connecting those, or reset quota counts afterwards. Otherwise a
+          test batch can quietly fill a quota and screen out your first real participants.
+        </P>
+
+        <H2>What the generator can&apos;t handle</H2>
+        <P>Per Qualtrics&apos; documentation, the generator:</P>
+        <Ul>
+          <li>Won&apos;t run if your survey flow contains an authenticator.</li>
+          <li>
+            Doesn&apos;t support some newer question types: constant sum, star slider, graphic
+            slider, profile, and carousel matrix.
+          </li>
+          <li>Doesn&apos;t support questions that use autocomplete or supplemental data.</li>
+          <li>Doesn&apos;t support a table of contents combined with loop &amp; merge.</li>
+          <li>
+            Ignores custom validation and captcha. Validation that is impossible to satisfy stops
+            generation.
+          </li>
+          <li>
+            Fills text entry questions with random placeholder (Latin) text, and may give odd
+            results on timing questions.
+          </li>
+        </Ul>
+
+        <H2>Test responses vs. Preview vs. the anonymous test link</H2>
+        <div className="overflow-hidden rounded-lg border border-slate-200 mb-6">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-slate-50 text-slate-600">
+                <th className="text-left font-semibold px-4 py-2"></th>
+                <th className="text-left font-semibold px-4 py-2">Generated test responses</th>
+                <th className="text-left font-semibold px-4 py-2">Preview</th>
+                <th className="text-left font-semibold px-4 py-2">Anonymous link</th>
+              </tr>
+            </thead>
+            <tbody className="text-slate-700">
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Who answers</td>
+                <td className="px-4 py-2">Automated, in bulk</td>
+                <td className="px-4 py-2">You, one at a time</td>
+                <td className="px-4 py-2">Anyone with the link</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Recorded as</td>
+                <td className="px-4 py-2">Survey Test</td>
+                <td className="px-4 py-2">Survey Preview (only if finished)</td>
+                <td className="px-4 py-2">Real response</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Counts toward license</td>
+                <td className="px-4 py-2">No</td>
+                <td className="px-4 py-2">No</td>
+                <td className="px-4 py-2">Yes</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Best for</td>
+                <td className="px-4 py-2">Data pipeline, routing at scale</td>
+                <td className="px-4 py-2">Wording, layout, your own walkthrough</td>
+                <td className="px-4 py-2">Final check of the live experience</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <H2>Random clicks, not participants</H2>
         <P>
           One important thing to know before you rely on the output: these test responses are{" "}
           <strong>random clicks</strong>, not simulated participants. That makes them great for some
@@ -925,7 +1235,15 @@ export const POSTS: Post[] = [
         <P>
           Skip logic and randomized conditions are where surveys quietly break. Confirm that every
           arm routes correctly, that no one gets stranded, and that embedded data carries through to
-          the end. Bugs here silently corrupt your data rather than throwing an error.
+          the end. Bugs here silently corrupt your data rather than throwing an error. Qualtrics can
+          fill the survey with random answers for this check; here&apos;s{" "}
+          <Link
+            href="/blog/qualtrics-generate-test-responses"
+            className="text-blue-700 hover:text-blue-800 underline underline-offset-2"
+          >
+            how to generate test responses in Qualtrics
+          </Link>
+          .
         </P>
 
         <H2>2. Check that your manipulation actually moves something</H2>
@@ -1018,6 +1336,394 @@ export const POSTS: Post[] = [
           for the common two-condition case (with a fielding-cost estimate), use{" "}
           <Ext href="https://www.gpower.hhu.de/">G*Power</Ext> for complex designs, and use a
           pretest to make sure the thing you&apos;re powering for is actually there.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "synthetic-users-alternatives",
+    seoTitle: "Synthetic Users alternatives (2026): 9 tools compared",
+    title: "Synthetic Users alternatives: what to use instead, and when",
+    description:
+      "The best Synthetic Users alternatives in 2026, grouped by what you actually need: testing an existing survey, cheap focus groups, enterprise simulation, or audiences built from your own data. With pricing.",
+    date: "2026-12-31",
+    readMinutes: 7,
+    faq: [
+      {
+        q: "What are the main alternatives to Synthetic Users?",
+        a: "It depends on the job. To test an existing Qualtrics survey: Doppelganger or Qualtrics synthetic panels. For cheap self-serve focus groups: Ask Rally. For enterprise population simulation: Aaru or Simile. For audiences built from your own research data: Electric Twin. For done-for-you B2B research: Evidenza. For a consumer-insights subscription: Yabble.",
+      },
+      {
+        q: "How much does Synthetic Users cost?",
+        a: "As of December 2026, Synthetic Users sells annual plans starting at $12,500 per year, paid in tokens. A 10-question interview uses about 1,250 tokens and a 20-question survey response about 160 tokens.",
+      },
+      {
+        q: "Is there a cheaper alternative to Synthetic Users?",
+        a: "Yes. Ask Rally has plans from free to $500 per month, and Doppelganger charges per respondent (about $0.02 to $0.04) with no subscription. Both are self-serve.",
+      },
+      {
+        q: "Can Synthetic Users run my Qualtrics survey?",
+        a: "Not as of December 2026. Synthetic Users added surveys in late 2026, but you build them in its own study planner; we found no Qualtrics or .qsf import. Doppelganger runs your existing Qualtrics survey, and Qualtrics synthetic panels run inside Qualtrics on enterprise credits.",
+      },
+      {
+        q: "Which synthetic respondent tools publish their validation?",
+        a: "Most accuracy figures in this market are vendor-reported with different metrics. Electric Twin describes a pre-registered benchmark with independently collected human data. Doppelganger publishes a replication benchmark on 17 classic behavioral experiments, including the effects it fails to reproduce.",
+      },
+    ],
+    Body: () => (
+      <>
+        <P>
+          <strong>Short answer:</strong> the right Synthetic Users alternative depends on what you
+          were trying to do with it. If you need to test a survey you&apos;ve already built in
+          Qualtrics, use <strong>Doppelganger</strong> or <strong>Qualtrics synthetic panels</strong>.
+          If you want cheap, quick virtual focus groups, try <strong>Ask Rally</strong>. For
+          enterprise-scale population simulation, look at <strong>Aaru</strong> or{" "}
+          <strong>Simile</strong>. To build synthetic audiences from your own past research,{" "}
+          <strong>Electric Twin</strong>. Details, pricing, and trade-offs below, based on each
+          vendor&apos;s public site as of December 31, 2026.
+        </P>
+
+        <H2>What Synthetic Users does well</H2>
+        <P>
+          <Ext href="https://www.syntheticusers.com/">Synthetic Users</Ext> is a strong tool for
+          qualitative work: AI interviews with personas you describe, each with an OCEAN personality
+          profile, optionally grounded in your own transcripts or support tickets. Through late
+          2026 it added surveys, concept tests, card sorts, and tree tests, so it now covers more
+          of a UX research team&apos;s week. If your work is mostly discovery interviews, it may
+          well be the right choice.
+        </P>
+
+        <H2>Why people look for alternatives</H2>
+        <Ul>
+          <li>
+            <strong>Price and commitment.</strong> Plans are annual only, starting at $12,500 per
+            year. That&apos;s a lot for a student, an academic lab, or a team that runs a handful
+            of studies a year.
+          </li>
+          <li>
+            <strong>You already have a survey.</strong> Synthetic Users studies are built in its
+            own planner. If your study lives in Qualtrics, with a randomizer, branching, and exact
+            wording, rebuilding it elsewhere means you&apos;re no longer testing the instrument you
+            will field.
+          </li>
+          <li>
+            <strong>Quantitative experiments.</strong> Its surveys are new (the quant module
+            shipped in October to December 2026). Teams running between-subjects experiments may
+            want a tool designed around conditions and effects.
+          </li>
+          <li>
+            <strong>Validation you can inspect.</strong> Its site reports 85 to 92% &ldquo;synthetic
+            to organic parity&rdquo; without a published method on that page. If you need to
+            justify the tool to a reviewer or client, you may want published, reproducible
+            evidence.
+          </li>
+        </Ul>
+
+        <H2>The alternatives, by what you need</H2>
+
+        <h3 className="font-semibold text-lg text-slate-900 mt-6 mb-2">
+          To test a survey you&apos;ve already built
+        </h3>
+        <Ul>
+          <li>
+            <strong>Doppelganger</strong> (this site): runs AI respondents through your existing
+            Qualtrics survey. Upload the .qsf or connect the API; your randomizer assigns
+            conditions, your branching fires, and respondents read your exact wording and images.
+            Pay per respondent (about $0.02 to $0.04), free trial, no subscription. Built for
+            pretesting experiments before paying for participants. Not for qualitative interviews.
+          </li>
+          <li>
+            <strong>
+              <Ext href="https://www.qualtrics.com/support/survey-platform/distributions-module/synthetic-panels/">
+                Qualtrics synthetic panels
+              </Ext>
+            </strong>
+            : Qualtrics&apos; own synthetic respondents, which answer a published Qualtrics survey
+            with randomization and branching. In preview for US general-population audiences in
+            English; bought as enterprise credits through your account executive.
+          </li>
+        </Ul>
+
+        <h3 className="font-semibold text-lg text-slate-900 mt-6 mb-2">
+          For cheap, self-serve virtual focus groups
+        </h3>
+        <Ul>
+          <li>
+            <strong><Ext href="https://askrally.com/">Ask Rally</Ext></strong>: ask a question or
+            run a poll across 5 to 500 AI personas, with plans at free, $20, $100, and $500 per
+            month. It describes its results as directional.
+          </li>
+        </Ul>
+
+        <h3 className="font-semibold text-lg text-slate-900 mt-6 mb-2">
+          For enterprise population simulation
+        </h3>
+        <Ul>
+          <li>
+            <strong><Ext href="https://aaru.com/">Aaru</Ext></strong>: simulates populations for
+            quantitative questions, MaxDiff, and conjoint, with results in under a day. You pose
+            the question and it builds the study. Sales-led.
+          </li>
+          <li>
+            <strong><Ext href="https://www.simile.com/">Simile</Ext></strong>: simulated
+            populations from the Stanford team behind the &ldquo;generative agents&rdquo; research.
+            Waitlist only at the time of writing.
+          </li>
+        </Ul>
+
+        <h3 className="font-semibold text-lg text-slate-900 mt-6 mb-2">
+          For audiences built from your own research data
+        </h3>
+        <Ul>
+          <li>
+            <strong><Ext href="https://www.electrictwin.com/">Electric Twin</Ext></strong>: builds a
+            synthetic audience from your existing surveys, focus groups, or interviews, which you
+            query by chat. Licensed per audience, with unlimited queries. Publishes a
+            pre-registered validation benchmark.
+          </li>
+          <li>
+            <strong><Ext href="https://www.fairgen.ai/">Fairgen</Ext></strong>: known for boosting
+            small subgroups in survey data you&apos;ve already fielded; now also offers digital
+            twins, AI interviews, and surveys for consumer brands. Pricing not published.
+          </li>
+        </Ul>
+
+        <h3 className="font-semibold text-lg text-slate-900 mt-6 mb-2">
+          For done-for-you or subscription consumer insights
+        </h3>
+        <Ul>
+          <li>
+            <strong><Ext href="https://www.evidenza.ai/">Evidenza</Ext></strong>: mostly a managed
+            service for B2B and B2C synthetic research, priced by proposal.
+          </li>
+          <li>
+            <strong><Ext href="https://www.yabble.com/">Yabble</Ext></strong> (backed by YouGov):
+            Virtual Audiences plus AI analysis tools, with annual tiers from $8,900 per year.
+          </li>
+        </Ul>
+
+        <H2>Side by side</H2>
+        <div className="overflow-x-auto rounded-lg border border-slate-200 mb-6">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-slate-50 text-slate-600">
+                <th className="text-left font-semibold px-4 py-2">Tool</th>
+                <th className="text-left font-semibold px-4 py-2">Best for</th>
+                <th className="text-left font-semibold px-4 py-2">Runs your existing survey?</th>
+                <th className="text-left font-semibold px-4 py-2">Self-serve pricing?</th>
+              </tr>
+            </thead>
+            <tbody className="text-slate-700">
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Synthetic Users</td>
+                <td className="px-4 py-2">Qualitative interviews, UX</td>
+                <td className="px-4 py-2 text-slate-500">No</td>
+                <td className="px-4 py-2">Annual, from $12,500/yr</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Doppelganger</td>
+                <td className="px-4 py-2">Pretesting survey experiments</td>
+                <td className="px-4 py-2 text-green-700 font-semibold">Yes (Qualtrics)</td>
+                <td className="px-4 py-2">Yes, ~$0.02 to $0.04 per respondent</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Qualtrics synthetic panels</td>
+                <td className="px-4 py-2">US gen-pop survey fielding</td>
+                <td className="px-4 py-2 text-green-700 font-semibold">Yes (inside Qualtrics)</td>
+                <td className="px-4 py-2">No, enterprise credits</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Ask Rally</td>
+                <td className="px-4 py-2">Quick focus groups and polls</td>
+                <td className="px-4 py-2 text-slate-500">No</td>
+                <td className="px-4 py-2">Yes, free to $500/mo</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Aaru</td>
+                <td className="px-4 py-2">Enterprise simulation</td>
+                <td className="px-4 py-2 text-slate-500">No</td>
+                <td className="px-4 py-2">No, contact sales</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Simile</td>
+                <td className="px-4 py-2">Enterprise simulation</td>
+                <td className="px-4 py-2 text-slate-500">Not described</td>
+                <td className="px-4 py-2">No, waitlist</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Electric Twin</td>
+                <td className="px-4 py-2">Audiences from your own data</td>
+                <td className="px-4 py-2 text-slate-500">No</td>
+                <td className="px-4 py-2">No, licensed</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Yabble</td>
+                <td className="px-4 py-2">Consumer insights</td>
+                <td className="px-4 py-2 text-slate-500">No</td>
+                <td className="px-4 py-2">Annual, from $8,900/yr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <P>
+          For a broader look at the category, including how to judge validity claims, see our{" "}
+          <Link
+            href="/blog/synthetic-respondent-tools"
+            className="text-blue-700 hover:text-blue-800 underline underline-offset-2"
+          >
+            comparison of synthetic respondent tools
+          </Link>
+          , or the head-to-head{" "}
+          <Link
+            href="/blog/synthetic-users-vs-doppelganger"
+            className="text-blue-700 hover:text-blue-800 underline underline-offset-2"
+          >
+            Synthetic Users vs Doppelganger
+          </Link>
+          .
+        </P>
+
+        <H2>When to stick with Synthetic Users</H2>
+        <P>
+          If your work is mostly qualitative (discovery interviews, concept reactions, card sorts,
+          tree tests) and an annual contract fits your budget, Synthetic Users is built for exactly
+          that, and none of the survey-focused tools above replace it. The alternatives make sense
+          when you need to test a specific survey instrument, want to pay per study, or need
+          evidence you can show a reviewer.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "synthetic-users-vs-doppelganger",
+    title: "Synthetic Users vs Doppelganger: which one fits your research?",
+    description:
+      "Synthetic Users vs Doppelganger compared: qualitative AI interviews vs AI respondents that run your actual Qualtrics survey. Pricing, study types, validation, and when to choose each.",
+    date: "2026-12-31",
+    readMinutes: 5,
+    faq: [
+      {
+        q: "What is the difference between Synthetic Users and Doppelganger?",
+        a: "Synthetic Users is built around AI interviews and UX research studies that you set up in its own planner. Doppelganger runs AI respondents through a survey you have already built in Qualtrics, using your own randomizer and branching, to pretest experiments before you pay for participants.",
+      },
+      {
+        q: "Which is cheaper, Synthetic Users or Doppelganger?",
+        a: "As of December 2026, Synthetic Users plans are annual and start at $12,500 per year. Doppelganger charges per respondent, about $0.02 to $0.04, with no subscription, so a 200-respondent pretest costs a few dollars.",
+      },
+      {
+        q: "Can I use both?",
+        a: "Yes. A common split is Synthetic Users for early qualitative discovery and Doppelganger to pretest the quantitative survey that comes out of it, before fielding to real participants.",
+      },
+    ],
+    Body: () => (
+      <>
+        <P>
+          <strong>Short answer:</strong> choose <strong>Synthetic Users</strong> for qualitative
+          research (AI interviews, concept reactions, card sorts, tree tests) if an annual plan fits
+          your budget. Choose <strong>Doppelganger</strong> if you have a survey experiment in
+          Qualtrics and want to check that it works (that the logic routes correctly and the
+          manipulation moves anything) before you pay for real participants. They solve different
+          problems, and plenty of teams could use both.
+        </P>
+        <P>
+          <em>
+            Disclosure: we make Doppelganger. Facts about Synthetic Users come from its public
+            website and roadmap as of December 31, 2026.
+          </em>
+        </P>
+
+        <H2>At a glance</H2>
+        <div className="overflow-x-auto rounded-lg border border-slate-200 mb-6">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-slate-50 text-slate-600">
+                <th className="text-left font-semibold px-4 py-2"></th>
+                <th className="text-left font-semibold px-4 py-2">Synthetic Users</th>
+                <th className="text-left font-semibold px-4 py-2">Doppelganger</th>
+              </tr>
+            </thead>
+            <tbody className="text-slate-700">
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Built for</td>
+                <td className="px-4 py-2">Qualitative and UX research</td>
+                <td className="px-4 py-2">Pretesting survey experiments</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Study types</td>
+                <td className="px-4 py-2">Interviews, surveys, concept tests, card sorts, tree tests</td>
+                <td className="px-4 py-2">Surveys and survey experiments</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Where the study lives</td>
+                <td className="px-4 py-2">Built in its own study planner</td>
+                <td className="px-4 py-2">Your existing Qualtrics survey (.qsf upload or API)</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Your randomizer and branching</td>
+                <td className="px-4 py-2 text-slate-500">Recreated in its planner</td>
+                <td className="px-4 py-2 text-green-700 font-semibold">Run as designed</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Pricing</td>
+                <td className="px-4 py-2">Annual plans from $12,500/yr (tokens)</td>
+                <td className="px-4 py-2">Pay per respondent, ~$0.02 to $0.04</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Free trial</td>
+                <td className="px-4 py-2">See vendor</td>
+                <td className="px-4 py-2">Yes</td>
+              </tr>
+              <tr className="border-t border-slate-100">
+                <td className="px-4 py-2 font-medium">Published validation</td>
+                <td className="px-4 py-2">Reports 85 to 92% &ldquo;parity&rdquo;; method not on the page</td>
+                <td className="px-4 py-2">Public benchmark: 15.5 of 17 classic effects, failures included</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <H2>Choose Synthetic Users if</H2>
+        <Ul>
+          <li>Most of your work is discovery interviews or concept feedback.</li>
+          <li>You run UX methods like card sorting and tree testing.</li>
+          <li>You want personas grounded in your own transcripts or tickets.</li>
+          <li>Your team runs research continuously and an annual contract makes sense.</li>
+        </Ul>
+
+        <H2>Choose Doppelganger if</H2>
+        <Ul>
+          <li>Your study is already built in Qualtrics, or will be.</li>
+          <li>
+            You&apos;re running an experiment and want to know whether the manipulation does
+            anything before paying for a sample.
+          </li>
+          <li>
+            You need the test to use your real randomizer, branching, display logic, and wording,
+            not a rebuilt copy.
+          </li>
+          <li>You run a few studies a year and would rather pay per study than per year.</li>
+          <li>
+            You need evidence you can cite: our{" "}
+            <Link href="/research" className="text-blue-700 hover:text-blue-800 underline underline-offset-2">
+              replication benchmark
+            </Link>{" "}
+            reports every effect, including the ones AI respondents miss.
+          </li>
+        </Ul>
+
+        <H2>What neither tool replaces</H2>
+        <P>
+          Synthetic respondents are a pretest, not a sample. Neither tool&apos;s output belongs in
+          your final analysis, and both will be least reliable on precise point estimates and on
+          effects that depend on people overlooking information. Use them to catch broken designs
+          and prioritize which studies deserve real participants. For more options, see{" "}
+          <Link
+            href="/blog/synthetic-users-alternatives"
+            className="text-blue-700 hover:text-blue-800 underline underline-offset-2"
+          >
+            Synthetic Users alternatives
+          </Link>
+          .
         </P>
       </>
     ),
