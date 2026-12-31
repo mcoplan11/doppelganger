@@ -20,6 +20,8 @@ export function formatDate(iso: string): string {
 export type Post = {
   slug: string;
   title: string;
+  /** Optional <title> override (absolute, no site suffix). Keep under ~60 chars. */
+  seoTitle?: string;
   description: string;
   date: string; // ISO YYYY-MM-DD
   readMinutes: number;
@@ -189,6 +191,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "synthetic-respondent-tools",
+    seoTitle: "Synthetic Users alternatives: synthetic respondent tools compared",
     title: "Synthetic respondent tools in 2026: an honest comparison",
     description:
       "Synthetic Users, Evidenza, Yabble, Fairgen, and Doppelganger compared: what each tool actually does, which runs your real survey instrument, and when you shouldn't use any of them.",
@@ -348,6 +351,7 @@ export const POSTS: Post[] = [
   },
   {
     slug: "qualtrics-generate-test-responses",
+    seoTitle: "How to generate test responses in Qualtrics (step by step)",
     title: "How to generate test responses in Qualtrics (and what they can't catch)",
     description:
       "Step-by-step: how to generate test responses in Qualtrics, what random test data is good for, what it misses, and when you need respondents that actually read the questions.",

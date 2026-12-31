@@ -19,6 +19,12 @@ export type Bias = {
   aiResult: string; // our benchmark result with numbers
   surveyTip: string; // what it means for questionnaire design / pretesting
   related: string[]; // slugs
+  /** Optional <title> override (absolute, no site suffix). Keep under ~60 chars. */
+  seoTitle?: string;
+  /** Optional extra sections rendered after the classic experiment. */
+  deepDive?: { heading: string; body: string[] }[];
+  /** Optional FAQ, rendered on the page and emitted as FAQPage structured data. */
+  faq?: { q: string; a: string }[];
 };
 
 export const BIASES: Bias[] = [
@@ -192,6 +198,42 @@ export const BIASES: Bias[] = [
     surveyTip:
       "Choices involving certainty behave differently from choices between risks: a 100% option is qualitatively special, not just the end of a probability scale. If your design includes certain outcomes, pretest whether your effect survives when the certainty is replaced with 99%.",
     related: ["framing-effect", "probability-matching", "dominance-neglect"],
+    seoTitle: "Allais paradox: definition, example & why it happens",
+    deepDive: [
+      {
+        heading: "Why it violates expected utility theory",
+        body: [
+          "Write u(x) for how much a person values an outcome, and set u($0) = 0. Choosing the sure $1M in Problem 1 means u($1M) > 0.10·u($5M) + 0.89·u($1M). Subtract 0.89·u($1M) from both sides and this becomes 0.11·u($1M) > 0.10·u($5M).",
+          "Choosing the 10% shot at $5M in Problem 2 means 0.10·u($5M) > 0.11·u($1M), which is the exact opposite inequality. No utility function can produce both choices, whatever the person's attitude to risk. That is what makes it a paradox rather than just risk aversion.",
+          "The logic behind this is the independence axiom: if two gambles share a common component, that component should not affect which one you prefer. Problem 1 and Problem 2 are the same pair of gambles with an 89% chance of $1M removed from both options. Removing it should not change the choice, yet for most people it does.",
+        ],
+      },
+      {
+        heading: "The certainty effect and the common-ratio version",
+        body: [
+          "Allais's original problem is called the common-consequence version, because both options in each problem share a common outcome. Kahneman and Tversky (1979) showed the same pattern with a simpler common-ratio version: most people prefer $3,000 for sure over an 80% chance of $4,000, but prefer a 20% chance of $4,000 over a 25% chance of $3,000. The second problem is the first with every probability divided by four.",
+          "They called the underlying driver the certainty effect: moving from 99% to 100% feels much bigger than moving from 10% to 11%. Prospect theory models this with a probability weighting function that overweights certainty and small probabilities. Regret theory offers another explanation: walking away with nothing after turning down a sure million would hurt far more than missing out when both options were risky.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "What is the Allais paradox in simple terms?",
+        a: "People prefer a sure thing over a slightly better gamble, but when both options are risky they pick the bigger prize. These two choices are inconsistent under expected utility theory, because the second problem is just the first with the same chunk of probability removed from both options.",
+      },
+      {
+        q: "Who discovered the Allais paradox?",
+        a: "The French economist Maurice Allais, who published it in Econometrica in 1953 as a challenge to expected utility theory. He received the Nobel Prize in Economics in 1988, mainly for his work on markets and efficient resource use.",
+      },
+      {
+        q: "Is choosing the sure option irrational?",
+        a: "Not necessarily on its own. Preferring a certain $1M is a reasonable choice. The paradox is the combination of choices: preferring the sure thing in Problem 1 and the long shot in Problem 2 cannot both be explained by any single expected utility function.",
+      },
+      {
+        q: "What is the difference between the Allais paradox and the Ellsberg paradox?",
+        a: "The Allais paradox is about known probabilities and the special pull of certainty. The Ellsberg paradox is about ambiguity: people prefer bets with known odds over bets with unknown odds, even when that leads to inconsistent choices.",
+      },
+    ],
   },
   {
     slug: "base-rate-neglect",
@@ -211,6 +253,42 @@ export const BIASES: Bias[] = [
     surveyTip:
       "When your instrument mixes statistical information with narrative detail, expect the narrative to win. If respondents are supposed to use the numbers you provide, pretest whether they actually do. A manipulation of base rates that nobody registers is a very common silent failure.",
     related: ["conjunction-fallacy", "anchoring-effect", "false-consensus-effect"],
+    seoTitle: "Base-rate neglect: definition, examples & how to avoid it",
+    deepDive: [
+      {
+        heading: "A worked example: the medical test",
+        body: [
+          "Suppose a disease affects 1% of people. A test catches 90% of real cases, and gives a false positive to 9% of healthy people. You test positive. How likely is it that you have the disease? Most people, including many doctors in published studies, answer somewhere near 90%.",
+          "Work it through with 1,000 people. 10 have the disease, and 9 of them test positive. Of the 990 healthy people, about 89 also test positive. So 98 people test positive, and only 9 of them are sick: roughly a 9% chance, not 90%. The low base rate (1%) matters more than the accuracy of the test, and that is exactly the information people drop.",
+          "Formally, this is Bayes' rule: the probability of the disease given a positive test depends on both the test's accuracy and the prior probability of having the disease. Base-rate neglect is reasoning as if the prior were not there.",
+        ],
+      },
+      {
+        heading: "Why it happens",
+        body: [
+          "Kahneman and Tversky traced base-rate neglect to the representativeness heuristic: people judge probability by how well a case matches a stereotype, not by how common that kind of case is. A description that sounds like an engineer feels like evidence, while '30 out of 100' feels like background noise.",
+          "Neglect shrinks when the base rate feels causally relevant (for example, 'this cab company causes 85% of accidents' rather than 'operates 85% of cabs'), and when problems are stated as natural frequencies ('9 out of 98') instead of percentages.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "What does base-rate neglect mean?",
+        a: "It means ignoring or under-weighting how common something is in general (the base rate) when judging a specific case, and relying instead on how well the case fits a description or stereotype.",
+      },
+      {
+        q: "What is an example of base-rate neglect?",
+        a: "Assuming a positive result on a fairly accurate test means you almost certainly have a rare disease. If the disease is rare enough, most positive results are false positives, even from a good test.",
+      },
+      {
+        q: "How can you avoid base-rate neglect?",
+        a: "Start from the base rate, then adjust for the specific evidence. Restating the problem as counts ('out of 1,000 people, how many...') instead of percentages makes the correct answer much easier to see.",
+      },
+      {
+        q: "How is base-rate neglect related to the representativeness heuristic?",
+        a: "The representativeness heuristic is the usual cause. People judge how likely something is by how much it resembles a typical case, which pushes the actual frequencies out of the judgment.",
+      },
+    ],
   },
   {
     slug: "false-consensus-effect",

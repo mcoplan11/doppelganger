@@ -19,7 +19,9 @@ export async function generateMetadata({
   if (!bias) return {};
   const url = `/biases/${bias.slug}`;
   return {
-    title: `${bias.title} | Definition, classic study & AI replication`,
+    title: bias.seoTitle
+      ? { absolute: bias.seoTitle }
+      : `${bias.title} | Definition, classic study & AI replication`,
     description: bias.description,
     alternates: { canonical: url },
     openGraph: { type: "article", url, title: bias.title, description: bias.description },
@@ -79,6 +81,18 @@ export default async function BiasPage({
           { "@type": "ListItem", position: 3, name: bias.name, item: `${SITE}/biases/${bias.slug}` },
         ],
       },
+      ...(bias.faq?.length
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: bias.faq.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 
@@ -103,6 +117,15 @@ export default async function BiasPage({
         <H2>The classic experiment</H2>
         <P>{bias.classicStudy}</P>
 
+        {bias.deepDive?.map((section) => (
+          <section key={section.heading}>
+            <H2>{section.heading}</H2>
+            {section.body.map((para, i) => (
+              <P key={i}>{para}</P>
+            ))}
+          </section>
+        ))}
+
         <H2>Where you&apos;ll see it</H2>
         <P>{bias.example}</P>
 
@@ -122,6 +145,18 @@ export default async function BiasPage({
 
         <H2>What this means for your survey</H2>
         <P>{bias.surveyTip}</P>
+
+        {bias.faq?.length ? (
+          <section>
+            <H2>Frequently asked questions</H2>
+            {bias.faq.map((f) => (
+              <div key={f.q} className="mb-5">
+                <h3 className="font-semibold text-slate-900 mb-1">{f.q}</h3>
+                <p className="text-slate-700 leading-relaxed">{f.a}</p>
+              </div>
+            ))}
+          </section>
+        ) : null}
 
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 my-8">
           <p className="text-slate-800 leading-relaxed text-[15px]">
