@@ -1,13 +1,22 @@
 """Bridges the web app to the core qualtrics_ai simulator.
 
-Runs as a background task (FastAPI BackgroundTasks). Updates the Run row
-status/error/result_path as it progresses.
+run_simulation (called as a FastAPI background task) launches each run in a
+short-lived child process (`python -m simulator_runner <run_id>`) and waits for
+it. The child updates the Run row's status/heartbeat/results directly in the
+DB, exactly as an in-process run would, so live progress is unchanged.
 
-The simulator lives at the project root (parent of web/). We import it
-directly rather than via subprocess so DB state can be updated live.
+Why a child process: CPython rarely returns freed heap to the OS, so a large
+run left the long-lived web process holding its peak memory (~2 GiB) until the
+next redeploy — billed per MB-minute on Railway. A child's memory is released
+when it exits.
+
+The simulator lives at the project root (parent of web/) and is imported
+directly inside the child.
 """
 import itertools
 import json
+import os
+import subprocess
 import sys
 import threading
 import time
@@ -343,7 +352,93 @@ def _maybe_alert_low_credits(balance: float, run_id: int) -> None:
 
 
 def run_simulation(run_id: int) -> None:
-    """Entry point called as a FastAPI background task."""
+    """Entry point called as a FastAPI background task.
+
+    Runs the simulation in a child process and blocks (on a threadpool worker)
+    until it exits. Set SIMULATION_IN_PROCESS=1 to run in-process instead
+    (debugging only — reintroduces the memory retention this avoids).
+    """
+    if os.environ.get("SIMULATION_IN_PROCESS") == "1":
+        run_simulation_in_process(run_id)
+        return
+
+    backend_dir = str(Path(__file__).resolve().parent)
+    try:
+        proc = subprocess.Popen(
+            [sys.executable, "-m", "simulator_runner", str(run_id)],
+            cwd=backend_dir,  # same cwd as the web process (relative sqlite path)
+        )
+        returncode = proc.wait()
+    except Exception as exc:
+        print(f"[run {run_id}] could not launch simulation process: {exc}", flush=True)
+        returncode = -1
+
+    if returncode != 0:
+        print(f"[run {run_id}] simulation process exited with code {returncode}", flush=True)
+        _fail_if_still_active(run_id, returncode)
+
+
+def _fail_if_still_active(run_id: int, returncode: int) -> None:
+    """The child died without reaching a terminal state (OOM kill, crash).
+    Fail the run now and notify, rather than waiting for the stuck-run reaper."""
+    db = _db()
+    try:
+        run = db.query(Run).filter(Run.id == run_id).first()
+        if not run or run.status not in ("converting", "running"):
+            return
+        user_email = run.user.email if run.user else "unknown"
+        survey_id = run.original_survey_id
+        is_smoke = run.is_smoke_test
+        n_participants = run.n_participants
+        qsf_json = run.qsf_json
+        created = run.created_at
+    finally:
+        db.close()
+
+    oom = returncode in (-9, 137)
+    friendly = (
+        "This run ran out of memory and was stopped. No credits were charged. "
+        "Please try again, or contact us if it keeps happening."
+        if oom else
+        "This run stopped unexpectedly. No credits were charged. Please start it again."
+    )
+    completed_at = datetime.now(timezone.utc)
+    _set_status(run_id, "failed", error=friendly, completed_at=completed_at)
+
+    if created and created.tzinfo is None:
+        created = created.replace(tzinfo=timezone.utc)
+    duration = int((completed_at - created).total_seconds()) if created else 0
+    try:
+        from email_client import send_run_notification, send_user_run_complete, survey_name_from_qsf
+        send_run_notification(
+            run_id=run_id,
+            user_email=user_email,
+            survey_id=survey_id,
+            ai_survey_id=None,
+            is_smoke=is_smoke,
+            status="failed",
+            credits_used=0,
+            n_participants=n_participants,
+            duration_seconds=duration,
+            branch_counts={},
+            error=f"{friendly} (exit code {returncode})",
+        )
+        send_user_run_complete(
+            run_id=run_id,
+            to_email=user_email,
+            survey_name=survey_name_from_qsf(qsf_json),
+            is_smoke=is_smoke,
+            status="failed",
+            n_completed=0,
+            n_participants=n_participants,
+            credits_used=0,
+        )
+    except Exception as e:
+        print(f"[run {run_id}] failure notification error (non-fatal): {e}", flush=True)
+
+
+def run_simulation_in_process(run_id: int) -> None:
+    """Run the simulation in the current process (the child's main body)."""
     db = _db()
     try:
         run = db.query(Run).filter(Run.id == run_id).first()
@@ -823,3 +918,8 @@ def _run_inner(
         n_participants=n_participants,
         credits_used=credits_charged,
     )
+
+
+if __name__ == "__main__":
+    # Child-process entry: `python -m simulator_runner <run_id>`
+    run_simulation_in_process(int(sys.argv[1]))
