@@ -31,6 +31,41 @@ def _send(to: str, subject: str, html: str) -> None:
     raise last_exc  # type: ignore[misc]
 
 
+def send_new_signup_notification(
+    *,
+    user_id: int,
+    email: str,
+    total_users: int,
+    attribution_json: str | None,
+) -> None:
+    """ADMIN-ONLY: tell us someone new requested a login link (account created).
+
+    Fires on account creation, before the user clicks the magic link, so it
+    includes people who never verify. Callers run this off the request thread;
+    _send's retries can take ~15s.
+    """
+    rows = ""
+    if attribution_json:
+        try:
+            import json
+            for k, v in (json.loads(attribution_json) or {}).items():
+                if v not in (None, ""):
+                    rows += (
+                        f"<tr><td style='padding:2px 12px 2px 0;color:#666'>{html.escape(str(k))}</td>"
+                        f"<td>{html.escape(str(v))}</td></tr>"
+                    )
+        except (ValueError, TypeError, AttributeError):
+            rows += f"<tr><td colspan=2>{html.escape(attribution_json)}</td></tr>"
+    body = (
+        f"<h2 style='margin-bottom:4px'>New signup: {html.escape(email)}</h2>"
+        f"<p>User #{user_id} · {total_users} users total</p>"
+        + (f"<table style='margin:16px 0;border-collapse:collapse'>{rows}</table>" if rows
+           else "<p style='color:#666'>No referrer/UTM attribution captured.</p>")
+        + "<p style='color:#666'>Sent when the login link is requested; they may not have clicked it yet.</p>"
+    )
+    _send(ADMIN_EMAIL, f"🎉 New signup: {email}", body)
+
+
 def send_magic_link(to_email: str, magic_url: str) -> None:
     _send(
         to_email,

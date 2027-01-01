@@ -12,6 +12,7 @@ import asyncio
 import json
 import os
 import sys
+import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated
@@ -29,7 +30,7 @@ from auth import create_session_cookie, get_current_user, make_magic_token, veri
 from app_config import settings
 from crypto import decrypt, encrypt
 from database import CreditBalance, Purchase, Run, SessionLocal, User, create_tables, get_db
-from email_client import send_magic_link, send_run_notification, send_user_run_complete, survey_name_from_qsf
+from email_client import send_magic_link, send_new_signup_notification, send_run_notification, send_user_run_complete, survey_name_from_qsf
 from payments import (
     CREDIT_PACKS,
     construct_webhook_event,
@@ -205,6 +206,30 @@ class MagicLinkRequest(BaseModel):
     attribution: dict | None = None
 
 
+def _notify_new_signup(db: Session, user: User) -> None:
+    """Email the admin about a new account. Best-effort and off the request
+    thread, so a slow or failing email provider never delays or breaks sign-up."""
+    try:
+        args = dict(
+            user_id=user.id,
+            email=user.email,
+            total_users=db.query(func.count(User.id)).scalar() or 0,
+            attribution_json=user.attribution_json,
+        )
+    except Exception as exc:
+        print(f"[signup] notification prep failed for {user.email}: {exc}", flush=True)
+        return
+
+    def _send_it() -> None:
+        try:
+            send_new_signup_notification(**args)
+            print(f"[signup] admin notified of new user #{args['user_id']}", flush=True)
+        except Exception as exc:
+            print(f"[signup] admin notification failed for {args['email']}: {exc}", flush=True)
+
+    threading.Thread(target=_send_it, daemon=True).start()
+
+
 @app.post("/auth/request")
 def request_magic_link(body: MagicLinkRequest, request: Request, db: Session = Depends(get_db)):
     """Send a magic link email. Creates user if first time."""
@@ -242,6 +267,7 @@ def request_magic_link(body: MagicLinkRequest, request: Request, db: Session = D
             create_sample_run(db, user.id)
         except Exception as exc:
             print(f"[signup] sample run seeding failed for {body.email}: {exc}", flush=True)
+        _notify_new_signup(db, user)
 
     token = make_magic_token(body.email)
     magic_url = f"{settings.frontend_url}/auth/verify?token={token}"
@@ -594,9 +620,9 @@ def create_qsf_run(
 
 
 # A run that's been active far longer than any plausible runtime was almost
-# certainly orphaned by a backend restart (simulations run as in-process
-# background tasks, so a redeploy kills them mid-flight and nothing ever updates
-# the row). Trial runs finish in ~2 min and normal batch runs in minutes, so this
+# certainly orphaned by a backend restart (each simulation runs in a child
+# process of the web server, so a redeploy kills it mid-flight and nothing ever
+# updates the row). Trial runs finish in ~2 min and normal batch runs in minutes, so this
 # threshold is deliberately generous to avoid reaping a legitimately long run.
 STUCK_RUN_MINUTES = 120
 
